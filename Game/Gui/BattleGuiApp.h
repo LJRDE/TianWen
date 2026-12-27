@@ -3036,6 +3036,23 @@ private:
                                     textutil::trimNumber(weapon->range, 1) + L"  ·  防空: " +
                                     std::wstring(weapon->antiAir ? L"是" : L"否"),
                                 FontStyle::Small, theme::text);
+                        std::wstring hitRateLine =
+                            L"命中率: " + textutil::trimNumber(weapon->hitRate, 2);
+                        for (int typeValue = 1; typeValue <= 6; ++typeValue) {
+                            const ShipType shipType =
+                                static_cast<ShipType>(typeValue);
+                            if (weapon->hitRateByShipType[
+                                    static_cast<std::size_t>(typeValue - 1)] < 0.0) {
+                                continue;
+                            }
+                            hitRateLine += L"  ·  " +
+                                           textutil::utf8ToWide(shipTypeLabel(shipType)) +
+                                           L" " +
+                                           textutil::trimNumber(
+                                               weaponHitRateAgainstShipType(*weapon, shipType),
+                                               2);
+                        }
+                        addLine(hitRateLine, FontStyle::Small, theme::textMuted);
                         const ammo& activeAmmo = weapon->getActiveAmmo();
                         std::wstring ammoLine =
                             L"弹药: " + textutil::utf8ToWide(ammoTypeLabel(activeAmmo.ammoType)) +
@@ -3845,7 +3862,9 @@ private:
                             std::to_wstring(weapon->count) + L"  ·  " +
                             textutil::utf8ToWide(ammoTypeLabel(activeAmmo.ammoType)) +
                             L"  ·  射程 " +
-                            textutil::trimNumber(weapon->range, 0);
+                            textutil::trimNumber(weapon->range, 0) +
+                            L"  ·  命中 " +
+                            textutil::trimNumber(weapon->hitRate, 2);
                         if (weapon->antiAir) line += L"  ·  防空";
                         renderer_.drawText(line,
                                            makeRect(left, y, right, y + 16.0f),

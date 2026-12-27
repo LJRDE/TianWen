@@ -18,6 +18,7 @@
 #include <dwrite.h>
 
 #include "TextUtil.h"
+#include "../BattleZone.h"
 
 #include <algorithm>
 #include <cmath>
@@ -102,10 +103,6 @@ inline Rect offsetRect(const Rect& rect, float dx, float dy) {
 }
 
 inline float clampFloat(float value, float low, float high) {
-    return value < low ? low : (value > high ? high : value);
-}
-
-inline double clampDouble(double value, double low, double high) {
     return value < low ? low : (value > high ? high : value);
 }
 

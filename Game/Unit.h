@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -118,6 +119,9 @@ public:
     int ammoPerAttack = 1;                       // 单次攻击弹药数
     double range = 0.0;                          // 射程
     bool antiAir = false;                        // 是否为防空武器
+    double hitRate = 1.0;                        // 基础命中率(0~1)
+    // 按目标舰级覆盖的命中率，索引 = ShipType - 1 (驱逐舰..战列舰)；负值表示沿用 hitRate
+    std::array<double, 6> hitRateByShipType{{-1.0, -1.0, -1.0, -1.0, -1.0, -1.0}};
     WeaponLockState lockState = WeaponLockState::Idle; // 武器锁定状态
     double lockTimer = 0.0;                      // 锁定累计时间
     LockedTarget lockedTarget;                   // 锁定目标(某舰队的某艘敌方舰船)

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>天问 · 舰队演习（网页版）</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-title">天问 · 舰队演习</span>
+      <span class="brand-sub">网页版 · WebAssembly</span>
+    </div>
+    <div id="data-status" class="data-status">正在加载蓝图…</div>
+    <div class="top-actions">
+      <button id="btn-reload-data" class="btn ghost small" title="重新读取 ../rebuildbeta_data.json">重读蓝图</button>
+      <label class="btn ghost small file-btn" title="选择本地 rebuildbeta_data.json">打开本地 JSON
+        <input type="file" id="file-data" accept=".json,application/json" hidden>
+      </label>
+    </div>
+  </header>
+
+  <div id="loading" class="loading-overlay">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div id="loading-text">正在加载 WebAssembly 模块…</div>
+    </div>
+  </div>
+
+  <!-- ======================= 编成视图 ======================= -->
+  <main id="view-setup" class="view hidden">
+    <aside class="panel side-panel left-panel">
+      <div class="panel-header">
+        <div>
+          <h2>舰船蓝图</h2>
+          <div class="panel-sub" id="blueprint-count"></div>
+        </div>
+      </div>
+      <div class="search-box">
+        <input id="blueprint-search" type="search" placeholder="搜索舰船名称 / 舰级…" autocomplete="off">
+      </div>
+      <div id="blueprint-list" class="scroll-area bp-list"></div>
+    </aside>
+
+    <section class="stage-column">
+      <div class="stage" id="setup-stage">
+        <canvas id="setup-canvas"></canvas>
+        <div class="stage-tag" id="setup-stage-tag">阵型预览</div>
+        <div class="stage-hint">拖拽舰船交换阵位 · 滚轮缩放 · 拖动空白平移 · F 自动视角</div>
+        <div class="stage-banner" id="setup-message"></div>
+      </div>
+      <div class="stage-footer">
+        <div class="footer-info" id="deploy-summary"></div>
+        <div class="footer-actions">
+          <button class="btn ghost" id="btn-demo" title="自动编入双方示例舰队与战机">示例编成</button>
+          <button class="btn ghost" id="btn-clear">清空编成</button>
+          <button class="btn primary" id="btn-start" disabled>开始演习</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel side-panel right-panel">
+      <div class="scroll-area right-scroll">
+        <section class="box">
+          <div class="box-title">甲方编成 <span class="count-pill" id="lineup-a-count">0</span>
+            <button class="link-btn" data-clear-side="0">清空</button>
+          </div>
+          <div id="lineup-a" class="lineup-list"></div>
+        </section>
+        <section class="box">
+          <div class="box-title">乙方编成 <span class="count-pill" id="lineup-b-count">0</span>
+            <button class="link-btn" data-clear-side="1">清空</button>
+          </div>
+          <div id="lineup-b" class="lineup-list"></div>
+        </section>
+        <section class="box">
+          <div class="box-title">阵型与部署</div>
+          <div class="form-row"><span class="form-label">甲方阵型</span><div class="seg" id="formation-a"></div></div>
+          <div class="form-row"><span class="form-label">乙方阵型</span><div class="seg" id="formation-b"></div></div>
+          <div class="form-row">
+            <span class="form-label">初始最近距离</span>
+            <div class="stepper">
+              <button type="button" data-step="distance" data-dir="-1" title="减少 1000 km">−</button>
+              <span id="distance-value">12000 km</span>
+              <button type="button" data-step="distance" data-dir="1" title="增加 1000 km">+</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <span class="form-label">共用间距</span>
+            <div class="stepper">
+              <button type="button" data-step="spacing" data-dir="-1" title="减少（自动=0，再减会变为 1200）">−</button>
+              <span id="spacing-value">自动</span>
+              <button type="button" data-step="spacing" data-dir="1" title="增加 200 km">+</button>
+            </div>
+          </div>
+          <div class="form-note">共用间距为“自动”时按各舰蓝图默认间距取值；初始最近距离指双方最近两舰净距。</div>
+        </section>
+
+        <section class="box" id="fighter-box">
+          <div class="box-title">战机装配
+            <div class="seg small" id="loadout-side">
+              <button type="button" data-side="0" class="active">甲方</button>
+              <button type="button" data-side="1">乙方</button>
+            </div>
+          </div>
+          <div class="sub-title">① 选择母舰（机库占用）</div>
+          <div id="loadout-ships" class="loadout-ships"></div>
+          <div id="loadout-selected" class="loadout-selected"></div>
+          <div class="sub-title">② 装配战机到选中母舰</div>
+          <div id="loadout-message" class="loadout-message"></div>
+          <div id="loadout-fighters" class="loadout-fighters"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ======================= 演习视图 ======================= -->
+  <main id="view-battle" class="view hidden">
+    <section class="battle-stage" id="battle-stage">
+      <canvas id="battle-canvas"></canvas>
+      <div class="battle-top">
+        <div class="hud-chip" id="battle-time">T+0.0s</div>
+        <div class="hud-chip" id="battle-phase">演习中</div>
+        <div class="hud-chip" id="battle-speed">1x</div>
+        <div class="spacer"></div>
+        <button class="chip-toggle active" id="toggle-missiles" title="V">导弹位置</button>
+        <button class="chip-toggle active" id="toggle-intercept" title="I">拦截线</button>
+      </div>
+      <div class="result-banner hidden" id="result-banner">
+        <div class="result-title" id="result-title"></div>
+        <div class="result-sub" id="result-sub"></div>
+        <div class="result-actions">
+          <button class="btn primary" id="btn-result-report">查看战报</button>
+          <button class="btn" id="btn-result-restart">重新开始</button>
+          <button class="btn ghost" id="btn-result-setup">返回编成</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel side-panel battle-side">
+      <div class="battle-controls">
+        <button class="btn primary" id="btn-pause">暂停</button>
+        <button class="btn" id="btn-restart">重新开始</button>
+        <button class="btn ghost" id="btn-setup">返回编成</button>
+        <button class="btn ghost" id="btn-report">查看战报</button>
+      </div>
+      <div class="speed-row" id="speed-row"></div>
+      <div class="battle-hint">空格 暂停/继续 · 1-5 倍速 · R 重开 · F 自动视角 · V 导弹位置 · I 拦截线 · B 战报 · Esc 返回编成</div>
+      <div class="scroll-area battle-scroll">
+        <section class="box">
+          <div class="box-title">舰队状态</div>
+          <div id="battle-fleets"></div>
+        </section>
+        <section class="box">
+          <div class="box-title">最近事件流</div>
+          <div id="battle-feed" class="feed"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ======================= 战报视图 ======================= -->
+  <main id="view-report" class="view hidden">
+    <div class="report-page">
+      <div class="report-topbar">
+        <button class="btn" id="btn-report-back">← 返回</button>
+        <h2>战报</h2>
+        <div class="spacer"></div>
+        <span class="panel-sub" id="report-sub"></span>
+      </div>
+      <div id="report-content" class="report-content"></div>
+    </div>
+  </main>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

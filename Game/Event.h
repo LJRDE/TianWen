@@ -30,6 +30,7 @@ public:
     ShipID targetShipId = 0;            // 目标舰船ID
     EventID targetMissileEventId = 0;   // 目标导弹对应的伤害事件ID(防空武器使用)
     std::string weaponName;             // 相关武器名称
+    double baseHitRate = 1.0;           // 基础命中率快照(攻击舰船时已按目标舰级解析)
     ammo damageData;                    // 伤害事件携带的弹药数据快照
     Missile missileSnapshot;            // 导弹武器快照(隐身/雷达屏蔽等)
 };

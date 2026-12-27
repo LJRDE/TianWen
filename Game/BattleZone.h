@@ -13,6 +13,11 @@ inline double distanceBetween(const Position2D& a, const Position2D& b) {
     return std::hypot(a.x - b.x, a.y - b.y);
 }
 
+// 将数值限制在 [low, high] 区间（跨平台公共工具，网页版桥接层同样依赖）
+inline double clampDouble(double value, double low, double high) {
+    return value < low ? low : (value > high ? high : value);
+}
+
 // 作战区块类(平面坐标系)
 class BattleZone {
 public:

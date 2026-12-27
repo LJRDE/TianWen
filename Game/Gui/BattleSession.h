@@ -2,7 +2,6 @@
 
 #include "../Battle.h"
 #include "../ShipData.h"
-#include "D2DTypes.h"
 #include "TextUtil.h"
 
 #include <algorithm>
@@ -484,12 +483,55 @@ public:
         message_.clear();
     }
 
+    void clearSide(int side) {
+        if (phase_ != Phase::Setup || side < 0 || side > 1) {
+            return;
+        }
+        selections_[side].clear();
+        fighterLoadouts_[side].clear();
+        slotOrder_[side].clear();
+        dirty_ = true;
+        message_.clear();
+    }
+
+    // 从指定阵营移除一艘指定蓝图的舰船（优先移除最后编入的一艘）
+    void removeShip(int side, int blueprintIndex) {
+        if (phase_ != Phase::Setup || side < 0 || side > 1) {
+            return;
+        }
+        auto& lineup = selections_[side];
+        for (LineupItem& item : lineup) {
+            if (item.blueprintIndex == blueprintIndex) {
+                item.count--;
+                if (item.count <= 0) {
+                    lineup.erase(std::remove_if(
+                        lineup.begin(), lineup.end(),
+                        [blueprintIndex](const LineupItem& entry) {
+                            return entry.blueprintIndex == blueprintIndex;
+                        }),
+                        lineup.end());
+                }
+                pruneFighterLoadouts();
+                slotOrder_[side].clear();
+                dirty_ = true;
+                message_.clear();
+                return;
+            }
+        }
+    }
+
     void stepInitialDistance(int direction) {
         if (phase_ != Phase::Setup || direction == 0) {
             return;
         }
-        const double next = clampDouble(initialDistance_ + direction * 1000.0,
-                                        1000.0, 200000.0);
+        setInitialDistance(initialDistance_ + direction * 1000.0);
+    }
+
+    void setInitialDistance(double distance) {
+        if (phase_ != Phase::Setup) {
+            return;
+        }
+        const double next = clampDouble(distance, 1000.0, 200000.0);
         if (next != initialDistance_) {
             initialDistance_ = next;
             dirty_ = true;
@@ -506,6 +548,15 @@ public:
         } else {
             next = clampDouble(next + direction * 200.0, 0.0, 20000.0);
         }
+        setSpacingOverride(next);
+    }
+
+    // 0 表示自动（沿用蓝图默认间距）
+    void setSpacingOverride(double spacing) {
+        if (phase_ != Phase::Setup) {
+            return;
+        }
+        const double next = clampDouble(spacing, 0.0, 20000.0);
         if (next != spacingOverride_) {
             spacingOverride_ = next;
             dirty_ = true;

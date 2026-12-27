@@ -51,6 +51,32 @@ jobs:
         if: steps.pages_status.outputs.enabled == 'true'
         run: node Web/build.mjs
 
+      # 网页版（WebGame）：用 Zig 自带的 Clang + wasi-libc 把 Game/ 下的 C++ 战斗核心编译为 wasm32-wasi
+      - name: Install Zig
+        if: steps.pages_status.outputs.enabled == 'true'
+        run: |
+          ZIG_VERSION=0.14.1
+          curl -fsSL "https://ziglang.org/download/${ZIG_VERSION}/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" -o "$RUNNER_TEMP/zig.tar.xz"
+          mkdir -p "$RUNNER_TEMP/zig"
+          tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C "$RUNNER_TEMP/zig" --strip-components=1
+          echo "$RUNNER_TEMP/zig" >> "$GITHUB_PATH"
+
+      - name: Build WebGame (WebAssembly)
+        if: steps.pages_status.outputs.enabled == 'true'
+        run: bash Game/WebGame/native/build.sh
+
+      - name: Smoke test WebGame bridge
+        if: steps.pages_status.outputs.enabled == 'true'
+        run: node Game/WebGame/native/smoke_test.cjs
+
+      - name: Assemble Pages artifact
+        if: steps.pages_status.outputs.enabled == 'true'
+        run: |
+          mkdir -p _site/Game/WebGame
+          cp -r Web/. _site/
+          cp -r Game/WebGame/. _site/Game/WebGame/
+          cp Game/rebuildbeta_data.json _site/Game/
+
       - name: Configure Pages
         if: steps.pages_status.outputs.enabled == 'true'
         uses: actions/configure-pages@v5
@@ -59,7 +85,7 @@ jobs:
         if: steps.pages_status.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: Web
+          path: _site
 
       - name: Deploy to GitHub Pages
         id: deployment

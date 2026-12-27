@@ -393,7 +393,7 @@ private:
 
     // 更新雷达锚定状态
     double calculateHitChance(const Event& damageEvent) {
-        const double baseHitRate = 1.0; // 基础命中率
+        const double baseHitRate = clampValue(damageEvent.baseHitRate, 0.0, 1.0); // 武器基础命中率快照
         double hitReduction = 0.0;      // 命中率降低
         double evasion = 0.0;           // 闪避率
 
@@ -1405,6 +1405,10 @@ private:
 
         const ammo baseAmmo = ammoOverride ? *ammoOverride : weapon->getActiveAmmo();
         const bool missileWeapon = weapon->isMissileOrTorpedo();
+        // 命中率快照：攻击舰船时按目标舰级取武器命中率；攻击导弹时使用武器基础命中率
+        const double baseHitRate =
+            missileTarget ? clampValue(weapon->hitRate, 0.0, 1.0)
+                          : weaponHitRateAgainstShip(*weapon, targetShip);
         const int shotCount = getWeaponShotCount(weapon);
         for (int shot = 0; shot < shotCount; ++shot) {
             Event damageEvent;
@@ -1415,6 +1419,7 @@ private:
             damageEvent.targetMissileEventId =
                 missileTarget ? weapon->lockedTarget.missileDamageEventId : 0;
             damageEvent.weaponName = weapon->name;
+            damageEvent.baseHitRate = baseHitRate;
             damageEvent.damageData = baseAmmo;
             damageEvent.missileSnapshot = weapon->missileData;
 
@@ -1453,6 +1458,7 @@ private:
         missEvent.targetShipId = damageEvent.targetShipId;
         missEvent.targetMissileEventId = damageEvent.targetMissileEventId;
         missEvent.weaponName = damageEvent.weaponName;
+        missEvent.baseHitRate = damageEvent.baseHitRate;
         missEvent.damageData = damageEvent.damageData;
         missEvent.missileSnapshot = damageEvent.missileSnapshot;
         eventStream.addEvent(missEvent);

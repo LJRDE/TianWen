@@ -20,6 +20,18 @@ enum class ShipType {
     Battleship,    // 战列舰
 };
 
+// 取武器对指定舰级的基础命中率：该舰级单独配置了值则优先使用，否则回退到武器 hitRate
+inline double weaponHitRateAgainstShipType(const Weapon& weapon, ShipType type) {
+    const int index = static_cast<int>(type) - 1;
+    if (index >= 0 && index < static_cast<int>(weapon.hitRateByShipType.size())) {
+        const double rate = weapon.hitRateByShipType[static_cast<std::size_t>(index)];
+        if (rate >= 0.0) {
+            return clampValue(rate, 0.0, 1.0);
+        }
+    }
+    return clampValue(weapon.hitRate, 0.0, 1.0);
+}
+
 // 舰船型号枚举
 enum class ShipModel {
     A, B, C, D, E, F, G, H,
@@ -136,6 +148,12 @@ public:
 
     void sink(); // 沉没：标记死亡并从归属舰队中删除
 };
+
+// 取武器对某艘舰船的命中率；目标为空(如导弹)或为战机(舰级为 Unknown)时使用武器 hitRate
+inline double weaponHitRateAgainstShip(const Weapon& weapon, const Ship* target) {
+    return target ? weaponHitRateAgainstShipType(weapon, target->type)
+                  : clampValue(weapon.hitRate, 0.0, 1.0);
+}
 
 // 已发射导弹
 struct LaunchedMissile {

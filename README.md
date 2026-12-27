@@ -20,7 +20,8 @@ WenJiang/
 │   ├── *.h                    战斗、编成、战报、渲染等模块
 │   ├── rebuildbeta_data.json  舰船 / 战机蓝图数据
 │   ├── rebuildbeta_editor.html 可视化数据修改工具
-│   └── rebuildbeta_team.json  队伍预设（运行时数据）
+│   ├── rebuildbeta_team.json  队伍预设（运行时数据）
+│   └── WebGame/               网页版（C++ 核心编译为 WebAssembly + Canvas 2D 界面）
 ├── Web/                       静态网页（可直接打开 index.html）
 │   ├── index.html             页面入口
 │   ├── style.css              站点样式
@@ -80,6 +81,18 @@ Direct2D / DirectWrite / User32 / GDI32 通过 `#pragma comment(lib, ...)` 自�
 ### 数据修改工具
 
 双击 `Game/打开数据修改工具.bat`，或将 `Game/rebuildbeta_data.json` 拖入 `Game/rebuildbeta_editor.html`，即可在浏览器中可视化编辑舰船与战机蓝图。
+
+### 网页版（WebGame）
+
+`Game/WebGame/` 把同一套 C++ 战斗核心（`Battle.h`、`BattleSession.h` 等）用 Zig（Clang + wasi-libc）编译成 wasm32-wasi 模块，
+界面与战场渲染由 HTML/CSS + Canvas 2D 实现，仍读取 `Game/rebuildbeta_data.json` 且不修改其格式。
+
+- 静态资源，可直接托管到 GitHub Pages，访问路径为 `https://<用户名>.github.io/<仓库名>/Game/WebGame/`
+- 先安装 Zig 0.14+，再运行 `bash Game/WebGame/native/build.sh` 或 `powershell -File Game/WebGame/native/build.ps1` 生成 `wasm/rebuildbeta.wasm`
+- 本地用任意静态服务器打开（例如仓库根目录 `python -m http.server 8000` 后访问 `http://localhost:8000/Game/WebGame/`）
+- `.github/workflows/pages.yml` 已包含下载 Zig、构建 wasm、冒烟测试与组装站点的步骤
+
+详细说明见 [Game/WebGame/README.md](./Game/WebGame/README.md)。
 
 ## 许可证
 

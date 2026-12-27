@@ -448,13 +448,26 @@ function blankAmmo() {
 function blankMissile() {
   return { ammoType: 0, thermalDamage: 0, kineticDamage: 0, lightDamage: 0, armorPiercingDamage: 0, storageValue: 0, name: '', type: 3, structureValue: 0, stealthAbility: 0, radarShielding: 0, cruiseSpeed: 0 };
 }
+function blankHitRateByShipType() {
+  return SHIP_TARGETS.map(() => null);
+}
+function normalizeHitRateByShipType(raw) {
+  const arr = Array.isArray(raw) ? raw : [];
+  return SHIP_TARGETS.map((_, i) => {
+    const value = arr[i];
+    if (value === null || value === undefined || value === '') return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  });
+}
 function blankWeapon() {
   return {
     kind: 'Weapon', unitType: 2, name: '新武器', count: 1,
     ammo: blankAmmo(),
     missile: blankMissile(),
     cooldownTime: 1, attackTime: 1, reloadTime: 0, chargeTime: 0, lockTime: 0,
-    ammoPerAttack: 1, range: 10000, antiAir: false, targetSequence: []
+    ammoPerAttack: 1, range: 10000, antiAir: false,
+    hitRate: 1, hitRateByShipType: blankHitRateByShipType(), targetSequence: []
   };
 }
 function blankSystem(kind) {
@@ -508,6 +521,7 @@ function normalizeUnit(raw) {
       ammo: normalizeAmmo(r.ammo), missile: normalizeMissile(r.missile),
       cooldownTime: num(r.cooldownTime, 0), attackTime: num(r.attackTime, 0), reloadTime: num(r.reloadTime, 0), chargeTime: num(r.chargeTime, 0), lockTime: num(r.lockTime, 0),
       ammoPerAttack: int(r.ammoPerAttack, 1), range: num(r.range, 0), antiAir: bool(r.antiAir),
+      hitRate: num(r.hitRate, 1), hitRateByShipType: normalizeHitRateByShipType(r.hitRateByShipType),
       targetSequence: normalizeSeq(r.targetSequence)
     };
   }
@@ -799,6 +813,10 @@ function inpNumber(path, value, opts = {}) {
   const type = opts.int ? 'int' : 'number';
   return `<input class="inp num" type="number" step="${opts.step || (opts.int ? '1' : 'any')}" data-bind="${path}" data-type="${type}" value="${esc(Number(value))}" placeholder="${esc(opts.placeholder || '0')}" ${opts.attrs || ''}>`;
 }
+function inpNullableNumber(path, value, opts = {}) {
+  const hasValue = value !== null && value !== undefined && value !== '';
+  return `<input class="inp num" type="number" step="${opts.step || 'any'}" data-bind="${path}" data-type="nullableNumber" value="${hasValue ? esc(Number(value)) : ''}" placeholder="${esc(opts.placeholder || '继承')}" ${opts.attrs || ''}>`;
+}
 function inpSelect(path, value, options, opts = {}) {
   const valueStr = String(value);
   const html = options.map(o => {
@@ -1075,6 +1093,13 @@ function renderUnitCard(u, si, ui, sys, ship, base) {
           ${fieldWrap('单次攻击弹药 ammoPerAttack', inpNumber(p + '.ammoPerAttack', u.ammoPerAttack, { int: true }))}
           ${fieldWrap('射程 range', inpNumber(p + '.range', u.range))}
           ${fieldWrap('是否为防空武器 antiAir', inpBool(p + '.antiAir', u.antiAir))}
+          ${fieldWrap('基础命中率 hitRate', inpNumber(p + '.hitRate', u.hitRate, { step: '0.01' }), { hint: '0~1；未单独配置的舰级及战机、导弹等使用该值' })}
+        </div>
+      </div>
+      <div class="group-box">
+        <div class="group-title">按舰级命中率 <span class="tip">hitRateByShipType · 攻击对应舰级时覆盖基础命中率；留空 = 继承基础命中率</span></div>
+        <div class="grid">
+          ${SHIP_TARGETS.map((label, i) => fieldWrap(`${label} · [${i}]`, inpNullableNumber(`${p}.hitRateByShipType.${i}`, (u.hitRateByShipType || [])[i], { step: '0.01', placeholder: '继承基础' }))).join('')}
         </div>
       </div>
       <div class="group-box">
@@ -1395,6 +1420,11 @@ function validateData() {
             if (!Number.isInteger(u.missile.type) || u.missile.type < 0 || u.missile.type > 3) add('error', `导弹类型 missile.type = ${u.missile.type} 无效（0~3）`, unitWhere + ' · missile.type', unitFocus);
             ['cooldownTime', 'attackTime', 'reloadTime', 'chargeTime', 'lockTime', 'range'].forEach(key => {
               if (num(u[key]) < 0) add('error', `${key} 不能为负数`, unitWhere + ' · ' + key, unitFocus);
+            });
+            checkRange(u.hitRate, 0, 1, '基础命中率 hitRate', unitWhere + ' · hitRate', unitFocus, 'warn');
+            (u.hitRateByShipType || []).forEach((v, i) => {
+              if (v === null || v === undefined) return;
+              checkRange(v, 0, 1, `${SHIP_TARGETS[i] || ('舰级' + i)}命中率 hitRateByShipType[${i}]`, unitWhere + ` · hitRateByShipType[${i}]`, unitFocus, 'warn');
             });
             if (isMissileWeapon(u) && num(u.missile.cruiseSpeed) <= 0) add('warn', '导弹/鱼雷的巡航速度 cruiseSpeed ≤ 0，飞行时间会异常（除零/瞬时命中）', unitWhere + ' · missile.cruiseSpeed', unitFocus);
             if (isMissileWeapon(u) && !String(u.missile.name || '').trim()) add('warn', '导弹/鱼雷的 missile.name 为空', unitWhere + ' · missile.name', unitFocus);
@@ -1809,7 +1839,15 @@ function applyBoundInput(el, finalize) {
   const old = getPath(state.data, path);
   let value;
   if (type === 'bool') value = !!el.checked;
-  else if (type === 'int' || type === 'number') {
+  else if (type === 'nullableNumber') {
+    const raw = String(el.value).trim();
+    if (raw === '') value = null;
+    else {
+      const n = Number(raw);
+      if (!Number.isFinite(n)) { if (finalize) el.value = (old === null || old === undefined) ? '' : String(old); return; }
+      value = n;
+    }
+  } else if (type === 'int' || type === 'number') {
     const raw = String(el.value).trim();
     if (raw === '') { if (finalize) el.value = String(old ?? 0); return; }
     let n = Number(raw);
@@ -2064,7 +2102,7 @@ function bindEvents() {
   });
   content.addEventListener('focusout', e => {
     const el = e.target;
-    if (el.matches && el.matches('[data-bind]') && (el.dataset.type === 'int' || el.dataset.type === 'number')) applyBoundInput(el, true);
+    if (el.matches && el.matches('[data-bind]') && (el.dataset.type === 'int' || el.dataset.type === 'number' || el.dataset.type === 'nullableNumber')) applyBoundInput(el, true);
   });
   content.addEventListener('keydown', e => {
     const el = e.target;

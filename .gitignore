@@ -26,3 +26,6 @@ x86/
 Debug/
 Release/
 .vs/
+
+# 网页版 wasm 构建产物
+Game/WebGame/wasm/

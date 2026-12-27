@@ -201,6 +201,8 @@ Resupplying
 - `ammoData`、`missileData`
 - `cooldownTime`、`attackTime`、`reloadTime`、`chargeTime`、`lockTime`
 - `range`、`antiAir`
+- `hitRate`：基础命中率（0~1）
+- `hitRateByShipType`：按目标舰级覆盖的命中率，6 项依次对应驱逐舰、护卫舰、巡洋舰、航空母舰、战列巡洋舰、战列舰；`null` 或负数表示沿用 `hitRate`
 - `targetSequence`：固定索敌优先级
 - `lockState`、`lockTimer`、`lockedTarget`、`lockList`、`attackTimer`
 
@@ -388,10 +390,14 @@ Resupplying
 ### 5.6 命中率
 
 ```text
-命中率 = 基础命中率 × (1 - 命中率降低 - 闪避率)
+命中率 = 武器基础命中率 × (1 - 命中率降低 - 闪避率)
 ```
 
-- 基础命中率当前固定为 1
+- 武器基础命中率在生成伤害事件时确定并写入 `Event::baseHitRate` 快照：
+  - 攻击舰船时，若目标舰级在武器 `hitRateByShipType` 中配置了值（≥ 0），使用该值；否则使用武器 `hitRate`
+  - 攻击导弹/鱼雷或战机（`ShipType::Unknown`）时使用武器 `hitRate`
+  - 导弹/鱼雷到达目标时仍使用发射时快照的命中率，不受中途状态变化影响
+- 最终命中率会被限制在 `[0, 1]`
 - 命中率降低来自目标 `PerceptionSystem`，按弹药类型选择
 - 目标为导弹时闪避率 = `radarShielding + stealthAbility × 0.01`
 - 每发独立进行命中判定，未命中产生该发对应的 `EventType::Miss`（沿用其伤害事件 ID）
@@ -540,6 +546,8 @@ d = hypot(母舰.x - 目标.x, 母舰.y - 目标.y)
 - `ammo` 对象
 - `missile` 对象
 - 基础武器字段
+- `hitRate`：基础命中率（0~1）
+- `hitRateByShipType`：长度为 6 的数组，依次对应驱逐舰、护卫舰、巡洋舰、航空母舰、战列巡洋舰、战列舰；每项为 0~1 的数值或 `null`（继承 `hitRate`）
 - `targetSequence`：二维数组
 
 雷达在 JSON 中作为 `kind = "Radar"` 单元保存；加载器会将其放入 `PerceptionSystem::radars`。

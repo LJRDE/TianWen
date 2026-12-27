@@ -317,6 +317,17 @@ inline void writeUnitJson(JsonWriter& writer, const Unit& unit) {
         writer.add("ammoPerAttack", weapon->ammoPerAttack);
         writer.add("range", weapon->range);
         writer.add("antiAir", weapon->antiAir);
+        writer.add("hitRate", weapon->hitRate);
+        writer.key("hitRateByShipType");
+        writer.beginArray();
+        for (double rate : weapon->hitRateByShipType) {
+            if (rate < 0.0) {
+                writer.nullValue();
+            } else {
+                writer.numberValue(rate);
+            }
+        }
+        writer.endArray();
         writer.key("targetSequence");
         writeTargetSequenceArray(writer, weapon->targetSequence);
     } else if (const CarrierHangar* hangar =
@@ -509,6 +520,7 @@ inline void applyUnitField(Unit& unit, const std::string& key,
         else if (key == "ammoPerAttack") weapon->ammoPerAttack = toInt(value);
         else if (key == "range") weapon->range = toDouble(value);
         else if (key == "antiAir") weapon->antiAir = toBool(value);
+        else if (key == "hitRate") weapon->hitRate = toDouble(value);
         else if (key == "targetSequence") weapon->targetSequence = decodeTargetSequence(value);
         else if (key.rfind("ammo.", 0) == 0) {
             applyAmmoField(weapon->ammoData, key.substr(5), value);
@@ -840,7 +852,8 @@ inline void applySystemJson(System& system, const JsonValue& object) {
 
 inline void applyUnitJson(Unit& unit, const JsonValue& object) {
     for (const auto& entry : object.objectValue) {
-        if (entry.first == "kind" || entry.first == "targetSequence") {
+        if (entry.first == "kind" || entry.first == "targetSequence" ||
+            entry.first == "hitRateByShipType") {
             continue;
         }
         if (entry.first == "ammo" && entry.second.type == JsonValue::Type::Object) {
@@ -861,6 +874,23 @@ inline void applyUnitJson(Unit& unit, const JsonValue& object) {
     if (const JsonValue* sequence = object.find("targetSequence")) {
         if (Weapon* weapon = dynamic_cast<Weapon*>(&unit)) {
             weapon->targetSequence = targetSequenceFromJson(sequence);
+        }
+    }
+    if (const JsonValue* hitRates = object.find("hitRateByShipType")) {
+        if (Weapon* weapon = dynamic_cast<Weapon*>(&unit)) {
+            weapon->hitRateByShipType.fill(-1.0);
+            if (hitRates->type == JsonValue::Type::Array) {
+                const std::size_t count =
+                    std::min(hitRates->arrayValue.size(),
+                             weapon->hitRateByShipType.size());
+                for (std::size_t i = 0; i < count; ++i) {
+                    const JsonValue& item = hitRates->arrayValue[i];
+                    if (item.type == JsonValue::Type::Number &&
+                        item.numberValue >= 0.0) {
+                        weapon->hitRateByShipType[i] = item.numberValue;
+                    }
+                }
+            }
         }
     }
 }
@@ -1195,8 +1225,25 @@ inline void printShip(const Ship& ship, std::ostream& out = std::cout) {
                     << " 锁定=" << weapon->lockTime
                     << " 射程=" << weapon->range
                     << " 防空=" << (weapon->antiAir ? "是" : "否")
+                    << " 命中率=" << weapon->hitRate
                     << " 索敌=" << shipdata_detail::encodeTargetSequence(weapon->targetSequence)
                     << '\n';
+                bool hasShipTypeHitRate = false;
+                for (double rate : weapon->hitRateByShipType) {
+                    if (rate >= 0.0) {
+                        hasShipTypeHitRate = true;
+                        break;
+                    }
+                }
+                if (hasShipTypeHitRate) {
+                    out << "      按舰级命中率:";
+                    for (int typeValue = 1; typeValue <= 6; ++typeValue) {
+                        const ShipType shipType = static_cast<ShipType>(typeValue);
+                        out << ' ' << shipTypeLabel(shipType) << '='
+                            << weaponHitRateAgainstShipType(*weapon, shipType);
+                    }
+                    out << '\n';
+                }
                 const ammo& activeAmmo = weapon->getActiveAmmo();
                 out << "      弹药: 类型=" << ammoTypeLabel(activeAmmo.ammoType)
                     << " 热能=" << activeAmmo.thermalDamage
