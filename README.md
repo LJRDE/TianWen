@@ -52,7 +52,7 @@ WenJiang/
 node Web/build.mjs
 ```
 
-`Web/` 为纯静态目录，也可直接托管到 GitHub Pages 等静态托管服务。
+`Web/` 为纯静态目录，也可直接托管到 GitHub Pages 等静态托管服务。仓库已包含 GitHub Actions 工作流 [.github/workflows/pages.yml](./.github/workflows/pages.yml)：在 GitHub 仓库的 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions** 并运行该工作流，即可发布到 `https://<用户名>.github.io/<仓库名>/`。
 
 ## 演习程序
 
