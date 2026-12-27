@@ -1,0 +1,28 @@
+# 编译产物（MSVC / C++）
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.res
+*.idb
+*.tlog
+*.lastbuildstate
+*.pch
+*.gch
+*.d
+*.o
+*.out
+*.log
+
+# 常见构建输出目录
+build/
+Build/
+out/
+Out/
+x64/
+x86/
+Debug/
+Release/
+.vs/
