@@ -1,0 +1,2166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RebuildBeta · 数据修改工具</title>
+<style>
+  :root {
+    --bg: #070d18;
+    --panel: #0e1626;
+    --panel-2: #111c2e;
+    --panel-3: #0b1422;
+    --line: #1e2c42;
+    --line-strong: #2c3f5e;
+    --text: #e6edf7;
+    --muted: #8ea1bd;
+    --faint: #5e718f;
+    --accent: #4cc9f0;
+    --accent-2: #7dd3fc;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #fb7185;
+    --purple: #a78bfa;
+    --radius: 12px;
+    --shadow: 0 18px 50px rgba(0, 0, 0, .4);
+    --sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; color: var(--text); font-family: var(--sans); font-size: 14px;
+    background:
+      radial-gradient(1100px 600px at 78% -10%, rgba(56, 189, 248, .10), transparent 60%),
+      radial-gradient(900px 520px at -5% 105%, rgba(245, 158, 11, .07), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgba(76, 201, 240, .3); }
+  * { scrollbar-width: thin; scrollbar-color: #2a3b56 transparent; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb { background: #263750; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  code { font-family: var(--mono); font-size: .92em; background: rgba(255,255,255,.06); padding: 1px 5px; border-radius: 5px; }
+
+  .app { display: grid; grid-template-columns: 310px minmax(0, 1fr); height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    display: flex; flex-direction: column; min-height: 0; padding: 16px 12px 12px;
+    background: linear-gradient(180deg, rgba(15, 25, 42, .98), rgba(9, 16, 29, .98));
+    border-right: 1px solid var(--line); z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 14px; }
+  .brand-logo {
+    width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px; display: grid; place-items: center;
+    background: linear-gradient(145deg, #4cc9f0, #0ea5e9 55%, #f59e0b 140%);
+    color: #04131c; font-weight: 800; font-size: 13px; letter-spacing: .03em;
+    box-shadow: 0 8px 22px rgba(14, 165, 233, .28);
+  }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .brand p { margin: 2px 0 0; font-size: 10px; color: var(--faint); letter-spacing: .08em; white-space: nowrap; }
+
+  .file-card {
+    padding: 10px 11px; margin: 0 2px 10px; border: 1px solid var(--line); border-radius: 10px;
+    background: rgba(11, 20, 34, .8);
+  }
+  .file-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-state { margin-top: 4px; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .file-state .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: 0 0 7px; }
+  .file-state.dirty { color: #fde68a; }
+  .file-state.dirty .dot { background: var(--warn); }
+  .file-actions { display: flex; gap: 6px; margin-top: 9px; }
+  .file-actions .btn { flex: 1; height: 29px; font-size: 11.5px; padding: 0 8px; }
+
+  .search-box { margin: 0 2px 10px; position: relative; }
+  .search-box input {
+    width: 100%; height: 32px; padding: 0 10px 0 30px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--panel-3); outline: none; font-size: 12.5px;
+  }
+  .search-box input:focus { border-color: rgba(76, 201, 240, .5); }
+  .search-box::before { content: "⌕"; position: absolute; left: 10px; top: 6px; color: var(--faint); font-size: 15px; }
+
+  .list-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px; }
+  .list-head { display: flex; align-items: center; gap: 6px; padding: 10px 8px 6px; color: var(--faint); font-size: 10.5px; font-weight: 700; letter-spacing: .14em; }
+  .list-head .count { padding: 0 6px; height: 17px; display: inline-grid; place-items: center; border-radius: 99px; background: rgba(255,255,255,.06); font: 10px var(--mono); letter-spacing: 0; }
+  .list-head .add-btn {
+    margin-left: auto; height: 23px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--line);
+    background: rgba(76, 201, 240, .08); color: var(--accent-2); font-size: 10.5px; letter-spacing: 0; font-weight: 600;
+  }
+  .list-head .add-btn:hover { background: rgba(76, 201, 240, .18); }
+  .nav-item {
+    width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; margin: 2px 0;
+    border: 1px solid transparent; border-radius: 9px; background: transparent; text-align: left; color: var(--muted);
+    transition: background .14s, border-color .14s, color .14s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.04); color: var(--text); }
+  .nav-item.active { background: linear-gradient(90deg, rgba(76, 201, 240, .15), rgba(76, 201, 240, .04)); border-color: rgba(76, 201, 240, .28); color: #e0f7ff; }
+  .nav-top { display: flex; align-items: center; gap: 6px; width: 100%; }
+  .nav-idx { font: 10px var(--mono); color: var(--faint); flex: 0 0 auto; }
+  .nav-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; font-weight: 600; }
+  .nav-meta { display: flex; gap: 6px; font-size: 10.5px; color: var(--faint); padding-left: 22px; }
+  .nav-empty { padding: 8px 10px; color: var(--faint); font-size: 11.5px; }
+  .side-foot { margin-top: 8px; padding: 10px 8px 2px; border-top: 1px solid rgba(30, 44, 66, .8); color: var(--faint); font-size: 10.5px; line-height: 1.65; }
+  .link-btn { border: 0; background: none; padding: 0; color: var(--accent-2); font-size: 10.5px; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* ---------- Main ---------- */
+  .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 20px; border-bottom: 1px solid var(--line);
+    background: rgba(10, 18, 32, .82); backdrop-filter: blur(10px); z-index: 15;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .crumb { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .crumb .sep { color: var(--faint); }
+  .crumb b { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+  .tabs { display: flex; padding: 3px; border-radius: 9px; background: var(--panel-3); border: 1px solid var(--line); margin-right: 4px; }
+  .tab { height: 26px; padding: 0 11px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12px; }
+  .tab.active { background: rgba(76, 201, 240, .16); color: #dff7ff; box-shadow: inset 0 0 0 1px rgba(76, 201, 240, .25); }
+
+  .btn {
+    height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong);
+    background: rgba(17, 28, 46, .9); color: var(--text); font-size: 12.5px; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: background .14s, border-color .14s;
+  }
+  .btn:hover { background: rgba(34, 51, 78, .95); border-color: #3a5275; }
+  .btn.primary { background: linear-gradient(180deg, rgba(76, 201, 240, .26), rgba(14, 165, 233, .18)); border-color: rgba(76, 201, 240, .55); color: #e2f8ff; }
+  .btn.primary:hover { background: linear-gradient(180deg, rgba(76, 201, 240, .38), rgba(14, 165, 233, .26)); }
+  .btn.danger { border-color: rgba(251, 113, 133, .45); color: #fecdd3; background: rgba(251, 113, 133, .08); }
+  .btn.danger:hover { background: rgba(251, 113, 133, .18); }
+  .btn.small { height: 26px; padding: 0 8px; font-size: 11.5px; border-radius: 7px; }
+  .btn.icon { width: 28px; height: 26px; padding: 0; font-size: 13px; }
+  .btn:disabled { opacity: .38; cursor: default; }
+  .chip {
+    height: 30px; padding: 0 10px; border-radius: 99px; border: 1px solid rgba(52, 211, 153, .32);
+    background: rgba(52, 211, 153, .08); color: #a7f3d0; font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .chip.warn { border-color: rgba(251, 191, 36, .4); background: rgba(251, 191, 36, .09); color: #fde68a; }
+  .chip.err { border-color: rgba(251, 113, 133, .45); background: rgba(251, 113, 133, .09); color: #fecdd3; }
+  .mobile-menu { display: none; }
+
+  .content { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 24px 60px; }
+  .content-inner { max-width: 1180px; margin: 0 auto; }
+
+  /* ---------- Cards & forms ---------- */
+  .card { border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(180deg, rgba(17, 28, 46, .78), rgba(11, 20, 34, .72)); margin-bottom: 14px; }
+  .card-pad { padding: 16px 18px; }
+  .hero { position: relative; overflow: hidden; padding: 18px 20px; }
+  .hero::after { content: ""; position: absolute; right: -80px; top: -90px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(76, 201, 240, .13), transparent 65%); pointer-events: none; }
+  .hero-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; height: 21px; padding: 0 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; background: rgba(76, 201, 240, .13); color: var(--accent-2); border: 1px solid rgba(76, 201, 240, .25); }
+  .badge.gray { background: rgba(255,255,255,.06); color: var(--muted); border-color: var(--line); }
+  .badge.armor { background: rgba(125, 211, 252, .12); color: #bae6fd; border-color: rgba(125, 211, 252, .28); }
+  .badge.perception { background: rgba(167, 139, 250, .13); color: #ddd6fe; border-color: rgba(167, 139, 250, .3); }
+  .badge.power { background: rgba(52, 211, 153, .12); color: #a7f3d0; border-color: rgba(52, 211, 153, .28); }
+  .badge.command { background: rgba(251, 191, 36, .13); color: #fde68a; border-color: rgba(251, 191, 36, .3); }
+  .badge.storage { background: rgba(251, 146, 60, .13); color: #fed7aa; border-color: rgba(251, 146, 60, .3); }
+  .badge.weapon { background: rgba(251, 113, 133, .13); color: #fecdd3; border-color: rgba(251, 113, 133, .3); }
+  .hero-name { width: 100%; margin-top: 10px; border: 0; background: transparent; outline: none; font-size: 23px; font-weight: 700; letter-spacing: .01em; padding: 0; color: #f2f8ff; }
+  .hero-name:focus { border-bottom: 1px solid rgba(76, 201, 240, .6); }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-top: 14px; position: relative; z-index: 1; }
+  .stat { padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(44, 63, 94, .65); background: rgba(7, 13, 24, .45); }
+  .stat .k { font-size: 10.5px; color: var(--faint); }
+  .stat .v { margin-top: 2px; font-size: 13px; font-weight: 600; font-family: var(--mono); color: #dbeafe; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat.warn .v { color: #fde68a; }
+
+  .card-head { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-bottom: 1px solid rgba(30, 44, 66, .85); flex-wrap: wrap; }
+  .card-title { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; font-size: 13px; font-weight: 600; }
+  .card-title .sub { font-size: 11px; color: var(--faint); font-weight: 400; }
+  .card-tools { display: flex; align-items: center; gap: 4px; }
+  .card-body { padding: 14px 16px 16px; }
+  .collapse-btn { border: 0; background: none; color: var(--faint); width: 22px; height: 22px; padding: 0; font-size: 11px; }
+  .collapse-btn:hover { color: var(--text); }
+  .collapsed .card-body { display: none; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 12px; }
+  .grid.wide { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field.span2 { grid-column: span 2; }
+  .field.span-all { grid-column: 1 / -1; }
+  .field label { font-size: 10.5px; color: var(--muted); letter-spacing: .02em; display: flex; align-items: center; gap: 4px; }
+  .field label .unit { color: var(--faint); font-size: 9.5px; }
+  .inp {
+    width: 100%; height: 32px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--panel-3); outline: none; font-size: 12.5px; transition: border-color .12s, box-shadow .12s;
+  }
+  .inp:hover { border-color: var(--line-strong); }
+  .inp:focus { border-color: rgba(76, 201, 240, .6); box-shadow: 0 0 0 3px rgba(76, 201, 240, .08); }
+  .inp.num { font-family: var(--mono); }
+  .inp.invalid { border-color: rgba(251, 113, 133, .7); box-shadow: 0 0 0 3px rgba(251, 113, 133, .08); }
+  select.inp { padding-right: 4px; }
+  textarea.inp { height: auto; min-height: 64px; padding: 8px 9px; resize: vertical; line-height: 1.5; }
+  input[type=number]::-webkit-inner-spin-button { opacity: .35; }
+  .hint { font-size: 10.5px; color: var(--faint); line-height: 1.45; }
+
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-3); }
+  .switch-row:hover { border-color: var(--line-strong); }
+  .switch { position: relative; width: 34px; height: 19px; flex: 0 0 34px; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch .slider { position: absolute; inset: 0; border-radius: 99px; background: #263750; transition: background .15s; }
+  .switch .slider::before { content: ""; position: absolute; width: 13px; height: 13px; left: 3px; top: 3px; border-radius: 50%; background: #94a3b8; transition: transform .15s, background .15s; }
+  .switch input:checked + .slider { background: rgba(76, 201, 240, .45); }
+  .switch input:checked + .slider::before { transform: translateX(15px); background: #e0f7ff; }
+
+  .subhead { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; }
+  .subhead h2 { margin: 0; font-size: 15px; font-weight: 700; }
+  .subhead .line { flex: 1; height: 1px; background: var(--line); }
+  .subhead .count { font: 11px var(--mono); color: var(--faint); }
+  .add-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 10px; background: rgba(11, 20, 34, .45); }
+  .add-bar .label { font-size: 11.5px; color: var(--muted); margin-right: 4px; }
+
+  .system-card { margin-bottom: 12px; }
+  .system-card > .card-head { border-radius: var(--radius) var(--radius) 0 0; }
+  .system-card.collapsed > .card-head { border-radius: var(--radius); border-bottom: 0; }
+  .unit-card { border: 1px solid rgba(44, 63, 94, .7); border-radius: 10px; background: rgba(8, 15, 27, .55); margin-bottom: 10px; }
+  .unit-card:last-child { margin-bottom: 0; }
+  .unit-head { display: flex; align-items: center; gap: 7px; padding: 9px 11px; border-bottom: 1px solid rgba(30, 44, 66, .7); flex-wrap: wrap; }
+  .unit-card.collapsed .unit-head { border-bottom: 0; }
+  .unit-card.collapsed .unit-body { display: none; }
+  .unit-title { font-size: 12.5px; font-weight: 600; flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .unit-body { padding: 12px; }
+  .empty-units { padding: 14px; text-align: center; color: var(--faint); font-size: 12px; border: 1px dashed var(--line); border-radius: 9px; }
+
+  .group-box { margin-top: 12px; padding: 11px 12px 12px; border: 1px solid rgba(30, 44, 66, .8); border-radius: 10px; background: rgba(11, 20, 34, .4); }
+  .group-box:first-child { margin-top: 0; }
+  .group-title { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+  .group-title .tip { font-weight: 400; color: var(--faint); letter-spacing: 0; font-size: 10.5px; }
+  .group-title::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: var(--accent); opacity: .75; }
+  .derived { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(76, 201, 240, .055); border: 1px solid rgba(76, 201, 240, .14); font-size: 11px; color: var(--muted); }
+  .derived b { color: #c9ecff; font-family: var(--mono); font-weight: 600; }
+  .derived .bad { color: #fecdd3; }
+  .derived .warn { color: #fde68a; }
+
+  /* target sequence editor */
+  .seq-editor { display: flex; flex-direction: column; gap: 6px; }
+  .seq-tier { display: flex; align-items: flex-start; gap: 6px; padding: 6px 7px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-3); }
+  .seq-tier-idx { flex: 0 0 auto; margin-top: 4px; font: 10px var(--mono); color: var(--faint); padding: 0 3px; }
+  .seq-tokens { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 25px; }
+  .seq-chip { display: inline-flex; align-items: center; gap: 4px; height: 23px; padding: 0 6px 0 8px; border-radius: 6px; background: rgba(76, 201, 240, .12); border: 1px solid rgba(76, 201, 240, .26); color: #d6f4ff; font-size: 11.5px; }
+  .seq-chip button { border: 0; background: none; color: var(--muted); padding: 0 1px; font-size: 13px; line-height: 1; }
+  .seq-chip button:hover { color: var(--err); }
+  .seq-input { width: 92px; height: 23px; border: 0; border-bottom: 1px dashed var(--line-strong); background: transparent; outline: none; font-size: 11.5px; padding: 0 2px; }
+  .seq-input:focus { border-bottom-color: var(--accent); }
+  .seq-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+  .preset-btn { height: 23px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line); background: rgba(255,255,255,.025); color: var(--muted); font-size: 10.5px; }
+  .preset-btn:hover { color: var(--accent-2); border-color: rgba(76, 201, 240, .4); }
+
+  /* empty & json */
+  .empty-state { max-width: 680px; margin: 8vh auto 0; text-align: center; }
+  .empty-state .big-icon { font-size: 46px; color: rgba(76, 201, 240, .55); }
+  .empty-state h2 { margin: 12px 0 6px; font-size: 22px; }
+  .empty-state p { margin: 0 auto 8px; color: var(--muted); line-height: 1.7; max-width: 520px; }
+  .drop-zone { margin: 22px auto 12px; padding: 28px 20px; border: 1.5px dashed rgba(76, 201, 240, .4); border-radius: 16px; background: rgba(76, 201, 240, .045); transition: background .15s, border-color .15s; cursor: pointer; }
+  .drop-zone:hover, .drop-zone.over { background: rgba(76, 201, 240, .1); border-color: var(--accent); }
+  .empty-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .json-wrap textarea { width: 100%; height: calc(100vh - 230px); min-height: 380px; font-family: var(--mono); font-size: 12px; line-height: 1.55; white-space: pre; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--line); background: #060b14; outline: none; resize: vertical; tab-size: 2; }
+  .json-wrap textarea:focus { border-color: rgba(76, 201, 240, .5); }
+  .json-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .json-bar .status { font-size: 11.5px; color: var(--muted); flex: 1; min-width: 160px; }
+  .json-bar .status.bad { color: #fecdd3; }
+  .json-bar .status.ok { color: #a7f3d0; }
+
+  /* drawer & toast & drop overlay */
+  .scrim { position: fixed; inset: 0; background: rgba(2, 6, 14, .58); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 60; }
+  .scrim.show { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 92vw); z-index: 70;
+    background: linear-gradient(180deg, #0f1a2c, #0a1322); border-left: 1px solid var(--line);
+    box-shadow: -18px 0 50px rgba(0,0,0,.45); transform: translateX(105%); transition: transform .2s ease;
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: none; }
+  .drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
+  .drawer-head h3 { margin: 0; font-size: 15px; }
+  .drawer-head p { margin: 4px 0 0; font-size: 11px; color: var(--faint); line-height: 1.5; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 12px 14px 30px; }
+  .issue { display: flex; gap: 8px; align-items: flex-start; width: 100%; text-align: left; padding: 9px 10px; margin-bottom: 7px; border-radius: 9px; border: 1px solid var(--line); background: rgba(11,20,34,.6); color: var(--muted); font-size: 12px; line-height: 1.55; }
+  .issue:hover { border-color: var(--line-strong); background: rgba(17, 28, 46, .9); }
+  .issue .mark { flex: 0 0 auto; font-weight: 700; }
+  .issue.error .mark { color: var(--err); }
+  .issue.warn .mark { color: var(--warn); }
+  .issue .where { display: block; margin-top: 2px; font-size: 10.5px; color: var(--faint); }
+  .issue-clear { padding: 30px 12px; text-align: center; color: var(--faint); font-size: 12px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; z-index: 100; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    max-width: min(680px, 90vw); padding: 10px 16px; border-radius: 10px; background: #12233a;
+    border: 1px solid rgba(76, 201, 240, .35); color: #d9f3ff; font-size: 12.5px; line-height: 1.5;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .45); transition: opacity .18s, transform .18s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { background: #2a1420; border-color: rgba(251, 113, 133, .55); color: #ffe4e6; }
+  .toast.warn { background: #2a2414; border-color: rgba(251, 191, 36, .5); color: #fef3c7; }
+
+  .drop-overlay { position: fixed; inset: 0; z-index: 120; display: none; place-items: center; background: rgba(4, 10, 20, .82); backdrop-filter: blur(4px); }
+  .drop-overlay.show { display: grid; }
+  .drop-overlay .box { padding: 36px 54px; border-radius: 18px; border: 2px dashed var(--accent); background: rgba(76, 201, 240, .08); font-size: 17px; font-weight: 600; color: #dff7ff; }
+
+  dialog { border: 0; padding: 0; background: transparent; color: var(--text); }
+  dialog::backdrop { background: rgba(2, 6, 14, .68); }
+  .dialog-card { width: min(440px, 92vw); padding: 18px 20px; border-radius: 14px; border: 1px solid var(--line-strong); background: #0f1a2c; box-shadow: var(--shadow); }
+  .dialog-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .dialog-card p { margin: 0 0 14px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
+  .dialog-foot { display: flex; justify-content: flex-end; gap: 8px; }
+
+  @media (max-width: 980px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 300px; max-width: 86vw; transform: translateX(-104%); transition: transform .22s; visibility: hidden; }
+    .sidebar.open { transform: none; visibility: visible; box-shadow: var(--shadow); }
+    .mobile-menu { display: inline-flex; }
+    .label-desktop { display: none; }
+    .topbar { padding: 10px 12px; flex-wrap: wrap; }
+    .content { padding: 16px 12px 50px; }
+  }
+  @media (max-width: 620px) {
+    .grid, .grid.wide { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .hero-name { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="数据列表">
+    <div class="brand">
+      <div class="brand-logo">RB</div>
+      <div>
+        <h1>RebuildBeta · 数据工坊</h1>
+        <p>SHIP / FIGHTER DATA EDITOR</p>
+      </div>
+    </div>
+    <div class="file-card">
+      <div class="file-name" id="fileName">尚未载入数据</div>
+      <div class="file-state" id="fileState"><span class="dot"></span><span id="fileStateText">等待打开 rebuildbeta_data.json</span></div>
+      <div class="file-actions">
+        <button type="button" class="btn" id="openBtn">打开文件</button>
+        <button type="button" class="btn primary" id="saveSideBtn">保存</button>
+      </div>
+      <div class="file-actions">
+        <button type="button" class="btn" id="saveAsBtn">另存为 / 导出</button>
+        <button type="button" class="btn" id="newBtn" title="新建空白数据集">空白新建</button>
+      </div>
+    </div>
+    <div class="search-box"><input id="searchInput" type="search" placeholder="搜索舰船 / 战机…" autocomplete="off"></div>
+    <div class="list-scroll">
+      <div class="list-head"><span>舰船</span><span class="count" id="shipCount">0</span><button type="button" class="add-btn" id="addShipBtn">+ 新建</button></div>
+      <div id="shipList"></div>
+      <div class="list-head"><span>战机</span><span class="count" id="fighterCount">0</span><button type="button" class="add-btn" id="addFighterBtn">+ 新建</button></div>
+      <div id="fighterList"></div>
+    </div>
+    <div class="side-foot">
+      <div>纯本地单文件 · 无需安装 · 与 C++ 数据格式一致</div>
+      <div id="draftRow" style="margin-top:4px; display:none;">已自动缓存草稿 · <button type="button" class="link-btn" id="clearDraftBtn">清除草稿</button></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn icon mobile-menu" id="menuBtn" aria-label="打开列表">☰</button>
+        <div class="crumb"><span id="crumbGroup">数据</span><span class="sep">/</span><b id="crumbName">未选择</b></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="edit" role="tab">可视化编辑</button>
+          <button type="button" class="tab" data-tab="json" role="tab">JSON 源码</button>
+        </div>
+        <button type="button" class="btn icon" id="undoBtn" title="撤销 (Ctrl+Z)">↶</button>
+        <button type="button" class="btn icon" id="redoBtn" title="重做 (Ctrl+Y)">↷</button>
+        <button type="button" class="chip ok" id="validateChip" title="点击查看校验结果">✓ 校验通过</button>
+        <button type="button" class="btn primary" id="saveTopBtn" title="保存 (Ctrl+S)">保存</button>
+      </div>
+    </header>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <h3>校验结果</h3>
+      <p>错误会影响数据读取或战斗表现；警告仅作提醒。点击条目可跳转到对应位置。</p>
+    </div>
+    <button type="button" class="btn icon" id="drawerClose" title="关闭">×</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="drop-overlay" id="dropOverlay"><div class="box">松开鼠标，载入 JSON 数据</div></div>
+<input type="file" id="fileInput" accept=".json,application/json" hidden>
+
+<dialog id="confirmDialog">
+  <div class="dialog-card">
+    <h3 id="confirmTitle">确认</h3>
+    <p id="confirmText"></p>
+    <div class="dialog-foot">
+      <button type="button" class="btn" id="confirmCancel">取消</button>
+      <button type="button" class="btn danger" id="confirmOk">确认</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+
+/* ============================================================
+ * 1. 常量、默认值与数据规范化
+ * ============================================================ */
+const FILE_DEFAULT = 'rebuildbeta_data.json';
+const DRAFT_KEY = 'rebuildbeta-editor-draft-v1';
+const SHIP_TYPES = ['未知', '驱逐舰', '护卫舰', '巡洋舰', '航空母舰', '战列巡洋舰', '战列舰'];
+const SHIP_MODELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+const SYSTEM_KINDS = ['Armor', 'Perception', 'Power', 'Command', 'Storage', 'System'];
+const SYSTEM_KIND_LABEL = { Armor: '装甲', Perception: '感知', Power: '动力', Command: '指挥', Storage: '仓储', System: '通用系统' };
+const SYSTEM_KIND_BADGE = { Armor: 'armor', Perception: 'perception', Power: 'power', Command: 'command', Storage: 'storage', System: 'gray' };
+const SYSTEM_NUMBERS = ['M', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
+const AMMO_TYPES = ['导弹', '鱼雷', '等离子体', '激光', '微波', '轨道炮'];
+const MISSILE_TYPES = ['重型', '大', '中', '小'];
+const RADAR_TYPES = ['反舰', '防空', '通用'];
+const FORMATION_TYPES = ['方形', '矩形', '圆环'];
+const FIGHTER_TYPES = ['挂载式', '载弹式'];
+const TARGET_CATEGORIES = ['战机', '护航艇', '无人机'];
+const SHIP_TARGETS = ['驱逐舰', '护卫舰', '巡洋舰', '航空母舰', '战列巡洋舰', '战列舰'];
+const TARGET_PRESETS = [
+  { label: '反舰通用', seq: [['驱逐舰', '护卫舰', '巡洋舰'], ['航空母舰'], ['战列巡洋舰', '战列舰']] },
+  { label: '导弹拦截', seq: [['导弹', '鱼雷'], ['战机', '护航艇', '无人机']] },
+  { label: '防空优先', seq: [['战机', '护航艇', '无人机'], ['导弹', '鱼雷'], ['驱逐舰', '护卫舰']] },
+  { label: '导弹优先', seq: [['导弹', '鱼雷'], ['驱逐舰', '护卫舰', '巡洋舰'], ['航空母舰'], ['战列巡洋舰', '战列舰']] }
+];
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+const clone = value => JSON.parse(JSON.stringify(value));
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const num = (value, fallback = 0) => { const n = Number(value); return Number.isFinite(n) ? n : fallback; };
+const int = (value, fallback = 0) => Math.trunc(num(value, fallback));
+const str = (value, fallback = '') => (value === undefined || value === null) ? fallback : String(value);
+const bool = value => value === true || value === 1 || value === '1' || value === 'true';
+const fmt = value => { const n = Number(value); if (!Number.isFinite(n)) return '—'; return Math.abs(n) >= 1e6 ? n.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : String(Math.round(n * 1e6) / 1e6); };
+
+function blankAmmo() {
+  return { ammoType: 0, thermalDamage: 0, kineticDamage: 0, lightDamage: 0, armorPiercingDamage: 0, storageValue: 0 };
+}
+function blankMissile() {
+  return { ammoType: 0, thermalDamage: 0, kineticDamage: 0, lightDamage: 0, armorPiercingDamage: 0, storageValue: 0, name: '', type: 3, structureValue: 0, stealthAbility: 0, radarShielding: 0, cruiseSpeed: 0 };
+}
+function blankWeapon() {
+  return {
+    kind: 'Weapon', unitType: 2, name: '新武器', count: 1,
+    ammo: blankAmmo(),
+    missile: blankMissile(),
+    cooldownTime: 1, attackTime: 1, reloadTime: 0, chargeTime: 0, lockTime: 0,
+    ammoPerAttack: 1, range: 10000, antiAir: false, targetSequence: []
+  };
+}
+function blankSystem(kind) {
+  const k = SYSTEM_KINDS.includes(kind) ? kind : 'System';
+  const out = { kind: k, groupName: '', name: '', systemNumber: 0 };
+  if (k === 'Armor') Object.assign(out, { name: '装甲系统', systemNumber: 3, shipStructure: 0, kineticResistance: 0, thermalResistance: 0, opticalResistance: 0 });
+  else if (k === 'Perception') Object.assign(out, { name: '雷达系统', systemNumber: 2, torpedoMissileHitReduction: 0, laserHitReduction: 0, railgunIonHitReduction: 0 });
+  else if (k === 'Power') Object.assign(out, { name: '推进系统', systemNumber: 4, shipSpeed: 0 });
+  else if (k === 'Command') Object.assign(out, { name: '舰队指挥系统', systemNumber: 6, circularFormation: false, denseFormation: false, spacingReduction: 0, formationType: 0, defaultSpacing: 0, formationText: '' });
+  else if (k === 'Storage') Object.assign(out, { name: '统一仓储值', systemNumber: 0, storageCapacity: 0, currentStorage: 0 });
+  else Object.assign(out, { name: '系统', systemNumber: 0 });
+  out.units = [];
+  return out;
+}
+function normalizeAmmo(raw, base) {
+  const r = (raw && typeof raw === 'object') ? raw : {};
+  const out = base ? base() : blankAmmo();
+  out.ammoType = int(r.ammoType, out.ammoType);
+  out.thermalDamage = num(r.thermalDamage, 0);
+  out.kineticDamage = num(r.kineticDamage, 0);
+  out.lightDamage = num(r.lightDamage, 0);
+  out.armorPiercingDamage = num(r.armorPiercingDamage, 0);
+  out.storageValue = num(r.storageValue, 0);
+  return out;
+}
+function normalizeMissile(raw) {
+  const r = (raw && typeof raw === 'object') ? raw : {};
+  const out = normalizeAmmo(r, blankMissile);
+  out.ammoType = int(r.ammoType, 0);
+  out.name = str(r.name, '');
+  out.type = int(r.type, 3);
+  out.structureValue = num(r.structureValue, 0);
+  out.stealthAbility = num(r.stealthAbility, 0);
+  out.radarShielding = num(r.radarShielding, 0);
+  out.cruiseSpeed = num(r.cruiseSpeed, 0);
+  return out;
+}
+function normalizeSeq(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.map(tier => {
+    const arr = Array.isArray(tier) ? tier : (tier === undefined || tier === null || tier === '' ? [] : [tier]);
+    return arr.map(item => str(item).trim()).filter(Boolean);
+  });
+}
+function normalizeUnit(raw) {
+  const r = (raw && typeof raw === 'object') ? raw : {};
+  const kind = r.kind === 'Weapon' || r.kind === 'CarrierHangar' || r.kind === 'Radar' ? r.kind : 'Unit';
+  if (kind === 'Weapon') {
+    return {
+      kind: 'Weapon', unitType: int(r.unitType, 2), name: str(r.name, '新武器'), count: int(r.count, 1),
+      ammo: normalizeAmmo(r.ammo), missile: normalizeMissile(r.missile),
+      cooldownTime: num(r.cooldownTime, 0), attackTime: num(r.attackTime, 0), reloadTime: num(r.reloadTime, 0), chargeTime: num(r.chargeTime, 0), lockTime: num(r.lockTime, 0),
+      ammoPerAttack: int(r.ammoPerAttack, 1), range: num(r.range, 0), antiAir: bool(r.antiAir),
+      targetSequence: normalizeSeq(r.targetSequence)
+    };
+  }
+  if (kind === 'CarrierHangar') {
+    return {
+      kind: 'CarrierHangar', unitType: int(r.unitType, 3), name: str(r.name, '舰载机机库'),
+      hangarCapacity: int(r.hangarCapacity, 0), cooldownReduction: num(r.cooldownReduction, 0),
+      speedIncrease: num(r.speedIncrease, 0), opticalDamageIncrease: num(r.opticalDamageIncrease, 0),
+      chargeReduction: num(r.chargeReduction, 0), attackTimeReduction: num(r.attackTimeReduction, 0)
+    };
+  }
+  if (kind === 'Radar') {
+    return {
+      kind: 'Radar', unitType: int(r.unitType, 4), name: str(r.name, '新雷达'),
+      radarType: int(r.radarType, 2), anchorAbility: num(r.anchorAbility, 0), anchorDistance: num(r.anchorDistance, 0)
+    };
+  }
+  const out = { kind: 'Unit', unitType: int(r.unitType, 1) };
+  for (const k of Object.keys(r)) if (!(k in out) && k !== 'kind') out[k] = clone(r[k]);
+  return out;
+}
+function normalizeSystem(raw) {
+  const r = (raw && typeof raw === 'object') ? raw : {};
+  const kind = SYSTEM_KINDS.includes(r.kind) ? r.kind : 'System';
+  const base = blankSystem(kind);
+  const out = { kind, groupName: str(r.groupName, ''), name: str(r.name, base.name), systemNumber: int(r.systemNumber, base.systemNumber) };
+  for (const k of Object.keys(base)) {
+    if (k === 'kind' || k === 'groupName' || k === 'name' || k === 'systemNumber' || k === 'units') continue;
+    if (typeof base[k] === 'boolean') out[k] = bool(r[k]);
+    else if (typeof base[k] === 'number') out[k] = num(r[k], base[k]);
+    else out[k] = str(r[k], base[k]);
+  }
+  out.units = Array.isArray(r.units) ? r.units.map(normalizeUnit) : [];
+  for (const k of Object.keys(r)) if (!(k in out)) out[k] = clone(r[k]);
+  return out;
+}
+function normalizeShip(raw, isFighter) {
+  const r = (raw && typeof raw === 'object') ? raw : {};
+  const out = {
+    kind: isFighter ? 'fighter' : 'ship',
+    name: str(r.name, isFighter ? '新战机' : '新舰船'),
+    type: int(r.type, 2), model: int(r.model, 0), commandValue: int(r.commandValue, 0),
+    positionX: num(r.positionX, 0), positionY: num(r.positionY, 0),
+    radarShielding: num(r.radarShielding, 0), stealthAbility: num(r.stealthAbility, 0),
+    attackTimeReduction: num(r.attackTimeReduction, 0),
+    maxStructure: num(r.maxStructure, 0), currentStructure: num(r.currentStructure, 0)
+  };
+  if (isFighter) {
+    out.fighterType = int(r.fighterType, 0);
+    out.targetCategory = str(r.targetCategory, '战机');
+    out.groupCount = int(r.groupCount, 1);
+    out.hangarCostPerGroup = int(r.hangarCostPerGroup, 1);
+    out.flightSpeed = num(r.flightSpeed, 0);
+    out.launchTime = num(r.launchTime, 0);
+    out.resupplyTime = num(r.resupplyTime, 0);
+    out.attackRange = num(r.attackRange, 0);
+    out.ammoCount = int(r.ammoCount, 0);
+    out.attackRounds = int(r.attackRounds, 1);
+    out.motherShipId = int(r.motherShipId, 0);
+    out.targetSequence = normalizeSeq(r.targetSequence);
+  }
+  out.systems = Array.isArray(r.systems) ? r.systems.map(normalizeSystem) : [];
+  for (const k of Object.keys(r)) if (!(k in out)) out[k] = clone(r[k]);
+  return out;
+}
+function normalizeData(raw) {
+  const out = { version: 1, ships: [], fighters: [] };
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (item && typeof item === 'object' && item.kind === 'fighter') out.fighters.push(normalizeShip(item, true));
+      else out.ships.push(normalizeShip(item, false));
+    }
+    return out;
+  }
+  if (raw && typeof raw === 'object') {
+    if (Array.isArray(raw.ships)) out.ships = raw.ships.map(item => normalizeShip(item, item && item.kind === 'fighter'));
+    if (Array.isArray(raw.fighters)) out.fighters = raw.fighters.map(item => normalizeShip(item, true));
+    if (!raw.ships && !raw.fighters && (raw.name !== undefined || raw.systems !== undefined || raw.kind === 'ship' || raw.kind === 'fighter')) {
+      if (raw.kind === 'fighter') out.fighters.push(normalizeShip(raw, true));
+      else out.ships.push(normalizeShip(raw, false));
+    }
+    for (const k of Object.keys(raw)) if (k !== 'version' && k !== 'ships' && k !== 'fighters') out[k] = clone(raw[k]);
+  }
+  return out;
+}
+
+/* ============================================================
+ * 2. 全局状态与历史记录
+ * ============================================================ */
+const state = {
+  data: { version: 1, ships: [], fighters: [] },
+  selected: null,
+  tab: 'edit',
+  collapsed: new Set(),
+  dirty: false,
+  fileName: FILE_DEFAULT,
+  fileHandle: null,
+  savedJson: JSON.stringify({ version: 1, ships: [], fighters: [] }, null, 2),
+  history: [],
+  historyIndex: -1,
+  historyTimer: null,
+  jsonDraft: '',
+  jsonDirtyFlag: false,
+  search: '',
+  issues: [],
+  draftTimer: null,
+  savePickerUnavailable: false,
+  empty: true
+};
+
+function currentList(group) { return state.data[group] || []; }
+function selectedList() { return state.selected ? currentList(state.selected.group) : null; }
+function selectedItem() {
+  const list = selectedList();
+  if (!list) return null;
+  return list[state.selected.index] || null;
+}
+function getPath(obj, path) {
+  return String(path).split('.').reduce((acc, key) => (acc === undefined || acc === null ? undefined : acc[key]), obj);
+}
+function setPath(obj, path, value) {
+  const keys = String(path).split('.');
+  let cur = obj;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const k = keys[i];
+    if (cur[k] === undefined || cur[k] === null) cur[k] = /^\d+$/.test(keys[i + 1]) ? [] : {};
+    cur = cur[k];
+  }
+  cur[keys[keys.length - 1]] = value;
+}
+function selectedPath(suffix = '') {
+  if (!state.selected) return '';
+  const base = state.selected.group + '.' + state.selected.index;
+  return suffix ? base + '.' + suffix : base;
+}
+function serializeData() { return JSON.stringify(state.data, null, 2); }
+
+function pushHistorySnapshot() {
+  if (state.historyTimer) { clearTimeout(state.historyTimer); state.historyTimer = null; }
+  const snap = JSON.stringify(state.data);
+  if (state.history[state.historyIndex] === snap) return;
+  state.history = state.history.slice(0, state.historyIndex + 1);
+  state.history.push(snap);
+  if (state.history.length > 80) state.history.shift();
+  state.historyIndex = state.history.length - 1;
+  updateHistoryButtons();
+}
+function scheduleHistory() {
+  if (state.historyTimer) clearTimeout(state.historyTimer);
+  state.historyTimer = setTimeout(() => { state.historyTimer = null; pushHistorySnapshot(); }, 450);
+}
+function resetHistory() {
+  if (state.historyTimer) { clearTimeout(state.historyTimer); state.historyTimer = null; }
+  state.history = [JSON.stringify(state.data)];
+  state.historyIndex = 0;
+  updateHistoryButtons();
+}
+function applyHistory(index) {
+  if (index < 0 || index >= state.history.length) return;
+  if (state.historyTimer) { clearTimeout(state.historyTimer); state.historyTimer = null; }
+  state.historyIndex = index;
+  state.data = JSON.parse(state.history[index]);
+  const list = selectedList();
+  if (state.selected && (!list || state.selected.index >= list.length)) state.selected = null;
+  if (!state.selected) selectFirstAvailable();
+  syncDirty();
+  scheduleDraft();
+  renderAll();
+  pushHistorySnapshot();
+  updateHistoryButtons();
+}
+function undo() { if (state.historyIndex > 0) applyHistory(state.historyIndex - 1); }
+function redo() { if (state.historyIndex < state.history.length - 1) applyHistory(state.historyIndex + 1); }
+function updateHistoryButtons() {
+  const u = $('#undoBtn'), r = $('#redoBtn');
+  if (u) u.disabled = state.historyIndex <= 0;
+  if (r) r.disabled = state.historyIndex >= state.history.length - 1;
+}
+
+/* ============================================================
+ * 3. 通用计算与字段控件
+ * ============================================================ */
+function isMissileWeapon(w) { return w.ammo && (w.ammo.ammoType === 0 || w.ammo.ammoType === 1); }
+function activeAmmo(w) { return isMissileWeapon(w) ? w.missile : w.ammo; }
+function weaponStorage(w) { return num(w.count) * num(w.ammoPerAttack) * num(activeAmmo(w).storageValue); }
+function weaponInterval(w, ship) {
+  const charge = num(w.chargeTime) > 0 ? num(w.chargeTime) : num(w.reloadTime);
+  const red = Math.min(1, Math.max(0, num(ship.attackTimeReduction)));
+  return num(w.cooldownTime) + charge + num(w.attackTime) * (1 - red);
+}
+function weaponRawDamage(w) {
+  const a = activeAmmo(w);
+  return num(w.count) * num(w.ammoPerAttack) * (num(a.thermalDamage) + num(a.kineticDamage) + num(a.lightDamage) + num(a.armorPiercingDamage));
+}
+function weaponDamagePerMinute(w, ship) {
+  const interval = weaponInterval(w, ship);
+  const raw = weaponRawDamage(w);
+  if (interval <= 0) return raw > 0 ? Infinity : 0;
+  return raw / interval * 60;
+}
+const FIGHTER_ROUND_TRIP_DISTANCE = 12000;
+function fighterDamageModel(ship) {
+  const weapons = [];
+  for (const sys of ship.systems || []) {
+    for (const u of sys.units || []) if (u && u.kind === 'Weapon') weapons.push(u);
+  }
+  const damagePerRound = weapons.reduce((sum, w) => sum + weaponRawDamage(w), 0);
+  const maxAttack = weapons.reduce((m, w) => Math.max(m, num(w.attackTime)), 0);
+  const maxCooldown = weapons.reduce((m, w) => Math.max(m, num(w.cooldownTime)), 0);
+  const maxReload = weapons.reduce((m, w) => Math.max(m, num(w.chargeTime) > 0 ? num(w.chargeTime) : num(w.reloadTime)), 0);
+  const lockTime = weapons.reduce((m, w) => Math.max(m, num(w.lockTime)), 0);
+  const reduction = Math.min(1, Math.max(0, num(ship.attackTimeReduction)));
+  const attackTime = maxAttack * (1 - reduction);
+  const mounted = int(ship.fighterType, 0) === 0;
+  const plannedRounds = mounted ? 1 : Math.max(1, int(ship.attackRounds, 1));
+  const ammoCostRaw = weapons.reduce((sum, w) => sum + num(w.count) * num(w.ammoPerAttack), 0);
+  const ammoCost = ammoCostRaw > 0 ? ammoCostRaw : 1;
+  const ammoCount = int(ship.ammoCount, 0);
+  const ammoRounds = ammoCount > 0 ? Math.floor(ammoCount / ammoCost) : plannedRounds;
+  const rounds = Math.max(0, Math.min(plannedRounds, ammoRounds));
+  const speed = num(ship.flightSpeed);
+  const travelTime = speed > 0 ? FIGHTER_ROUND_TRIP_DISTANCE / speed : Infinity;
+  const attackPhase = rounds > 0 ? rounds * attackTime + (rounds - 1) * (maxCooldown + maxReload) : 0;
+  const fixedTime = Math.max(0, num(ship.launchTime)) + Math.max(0, num(ship.resupplyTime)) + Math.max(0, lockTime);
+  const cycleTime = fixedTime + travelTime + attackPhase;
+  let perMinute = 0;
+  if (weapons.length && rounds > 0 && damagePerRound > 0) {
+    if (cycleTime === Infinity) perMinute = 0;
+    else if (cycleTime <= 0) perMinute = Infinity;
+    else perMinute = damagePerRound * rounds / cycleTime * 60;
+  }
+  return { damagePerRound, rounds, plannedRounds, attackPhase, fixedTime, travelTime, cycleTime, perMinute, speed, ammoCost, ammoRounds };
+}
+function shipStats(ship) {
+  let weapons = 0, storage = 0, damagePerMinute = 0, capacity = 0, currentStorage = 0, hasStorage = false;
+  let bestRadar = null, maxE = 0;
+  const allUnits = [];
+  for (const sys of ship.systems || []) {
+    if (sys.kind === 'Storage') { hasStorage = true; capacity += num(sys.storageCapacity); currentStorage += num(sys.currentStorage); }
+    for (const u of sys.units || []) {
+      allUnits.push({ sys, u });
+      if (u.kind === 'Weapon') { weapons++; storage += weaponStorage(u); if (ship.kind !== 'fighter') damagePerMinute += weaponDamagePerMinute(u, ship); }
+      if (u.kind === 'Radar' && num(u.anchorAbility) >= maxE) { maxE = num(u.anchorAbility); bestRadar = u; }
+    }
+  }
+  const fighterModel = ship.kind === 'fighter' ? fighterDamageModel(ship) : null;
+  if (fighterModel) damagePerMinute = fighterModel.perMinute;
+  return { systems: (ship.systems || []).length, units: allUnits.length, weapons, storage, damagePerMinute, capacity, currentStorage, hasStorage, bestRadar, fighterModel };
+}
+function renderStatsHtml(ship) {
+  const s = shipStats(ship);
+  const over = s.hasStorage && s.storage > s.capacity;
+  const dpsText = s.damagePerMinute === Infinity ? '∞' : fmt(s.damagePerMinute);
+  const isFighter = ship.kind === 'fighter';
+  const fm = s.fighterModel;
+  const dpsTitle = isFighter
+    ? (fm
+      ? `不计护甲；按 12000 往返总距离折算：\n飞行速度 ${fmt(fm.speed)}，往返 ${fm.travelTime === Infinity ? '∞' : fmt(fm.travelTime) + 's'}；` +
+        `每轮 ${fm.rounds}/${fm.plannedRounds} 轮，攻击阶段 ${fmt(fm.attackPhase)}s；` +
+        `锁定/出仓/补给 ${fmt(fm.fixedTime)}s；整备周期 ${fm.cycleTime === Infinity ? '∞' : fmt(fm.cycleTime) + 's'}（未计母舰机库加成）`
+      : '不计护甲')
+    : '不计护甲；按武器攻击间隔（冷却 + 充能/装弹 + 攻击时间 × (1 - 攻击时间缩减)）折算';
+  const radar = s.bestRadar ? `E ${fmt(s.bestRadar.anchorAbility)} · ${RADAR_TYPES[s.bestRadar.radarType] || '?'} · ${fmt(s.bestRadar.anchorDistance)}` : '无雷达';
+  return `
+    <div class="stat"><div class="k">结构值（当前 / 最大）</div><div class="v">${fmt(ship.currentStructure)} / ${fmt(ship.maxStructure)}</div></div>
+    <div class="stat"><div class="k">系统 / 单元</div><div class="v">${s.systems} 系统 · ${s.units} 单元</div></div>
+    <div class="stat"><div class="k">武器数量</div><div class="v">${s.weapons} 组</div></div>
+    <div class="stat" title="${esc(dpsTitle)}"><div class="k">每分钟理论伤害${isFighter ? ' · 12000往返' : ''}</div><div class="v">${dpsText}${s.damagePerMinute === Infinity ? '' : ' /min'}</div></div>
+    <div class="stat ${over ? 'warn' : ''}"><div class="k">单次齐射仓储 / 容量</div><div class="v">${fmt(s.storage)}${s.hasStorage ? ' / ' + fmt(s.capacity) : '（无仓储系统）'}</div></div>
+    <div class="stat"><div class="k">最佳雷达锚定</div><div class="v" title="${esc(radar)}">${esc(radar)}</div></div>`;
+}
+function renderWeaponDerived(w, ship) {
+  const s = shipStats(ship);
+  const st = weaponStorage(w);
+  const over = s.hasStorage && st > s.capacity;
+  return `<span>攻击间隔 <b>${fmt(weaponInterval(w, ship))}s</b></span>
+    <span>单次发射消耗仓储 <b class="${over ? 'bad' : ''}">${fmt(st)}</b></span>
+    <span>单次发射弹药 <b>${fmt(num(w.count) * num(w.ammoPerAttack))}</b> 枚</span>
+    <span>生效弹药：<b>${esc(AMMO_TYPES[activeAmmo(w).ammoType] || '未知')}</b>${isMissileWeapon(w) ? '（使用导弹数据）' : '（使用弹药数据）'}</span>`;
+}
+
+function fieldWrap(label, inner, opts = {}) {
+  return `<div class="field${opts.cls ? ' ' + opts.cls : ''}"><label>${esc(label)}${opts.unit ? ` <span class="unit">${esc(opts.unit)}</span>` : ''}</label>${inner}${opts.hint ? `<span class="hint">${opts.hint}</span>` : ''}</div>`;
+}
+function inpText(path, value, opts = {}) {
+  return `<input class="inp" type="text" data-bind="${path}" data-type="string" value="${esc(value)}" placeholder="${esc(opts.placeholder || '')}" ${opts.attrs || ''}>`;
+}
+function inpNumber(path, value, opts = {}) {
+  const type = opts.int ? 'int' : 'number';
+  return `<input class="inp num" type="number" step="${opts.step || (opts.int ? '1' : 'any')}" data-bind="${path}" data-type="${type}" value="${esc(Number(value))}" placeholder="${esc(opts.placeholder || '0')}" ${opts.attrs || ''}>`;
+}
+function inpSelect(path, value, options, opts = {}) {
+  const valueStr = String(value);
+  const html = options.map(o => {
+    const val = Array.isArray(o) ? o[0] : o.value;
+    const label = Array.isArray(o) ? o[1] : o.label;
+    return `<option value="${esc(val)}"${String(val) === valueStr ? ' selected' : ''}>${esc(label)}</option>`;
+  }).join('');
+  return `<select class="inp" data-bind="${path}" data-type="${opts.int ? 'int' : 'string'}" ${opts.attrs || ''}>${html}</select>`;
+}
+function inpBool(path, value, opts = {}) {
+  return `<div class="switch-row"><span class="hint">${esc(opts.text || '启用')}</span><label class="switch"><input type="checkbox" data-bind="${path}" data-type="bool" ${value ? 'checked' : ''}><span class="slider"></span></label></div>`;
+}
+function selectOptionsFromLabels(labels) { return labels.map((label, i) => [i, `${i} · ${label}`]); }
+
+/* ============================================================
+ * 4. 侧栏、顶栏与编辑页渲染
+ * ============================================================ */
+function selectFirstAvailable() {
+  for (const group of ['ships', 'fighters']) {
+    if (currentList(group).length) { state.selected = { group, index: 0 }; return; }
+  }
+  state.selected = null;
+}
+function selectItem(group, index) {
+  state.selected = { group, index };
+  if (state.tab === 'json' && state.jsonDirtyFlag) state.jsonDirtyFlag = false;
+  renderAll();
+  const content = $('#content'); if (content) content.scrollTop = 0;
+}
+function itemMeta(item, group) {
+  if (group === 'fighters') {
+    return `${item.targetCategory || '战机'} · ${FIGHTER_TYPES[item.fighterType] || '?'} · ${item.systems.length} 系统`;
+  }
+  return `${SHIP_TYPES[item.type] || '未知'} · ${SHIP_MODELS[item.model] || '?'} 型 · ${item.systems.length} 系统`;
+}
+function renderSidebar() {
+  const term = state.search.trim().toLowerCase();
+  const match = item => !term || `${item.name} ${itemMeta(item, '')} ${item.systems.map(s => s.name).join(' ')}`.toLowerCase().includes(term);
+  $('#shipCount').textContent = state.data.ships.length;
+  $('#fighterCount').textContent = state.data.fighters.length;
+  const build = group => currentList(group).map((item, i) => ({ item, i })).filter(x => match(x.item)).map(({ item, i }) => {
+    const active = state.selected && state.selected.group === group && state.selected.index === i;
+    return `<button type="button" class="nav-item${active ? ' active' : ''}" data-select-group="${group}" data-select-index="${i}">
+      <span class="nav-top"><span class="nav-idx">${String(i).padStart(2, '0')}</span><span class="nav-name">${esc(item.name || '未命名')}</span></span>
+      <span class="nav-meta">${esc(itemMeta(item, group))}</span>
+    </button>`;
+  }).join('') || `<div class="nav-empty">${term ? '无匹配结果' : (group === 'ships' ? '还没有舰船' : '还没有战机')}</div>`;
+  $('#shipList').innerHTML = build('ships');
+  $('#fighterList').innerHTML = build('fighters');
+
+  $('#fileName').textContent = state.loaded ? state.fileName : '尚未载入数据';
+  const fs = $('#fileState'), ft = $('#fileStateText');
+  fs.className = 'file-state' + (state.dirty ? ' dirty' : '');
+  ft.textContent = !state.loaded ? '等待打开 rebuildbeta_data.json' : (state.dirty ? '有未保存的修改' : '已与数据同步');
+  $('#saveSideBtn').disabled = !state.loaded;
+  $('#saveTopBtn').disabled = !state.loaded;
+  $('#saveAsBtn').disabled = !state.loaded;
+  $('#draftRow').style.display = draftExists() ? '' : 'none';
+}
+function renderTopbar() {
+  const item = selectedItem();
+  const isFighter = state.selected && state.selected.group === 'fighters';
+  $('#crumbGroup').textContent = isFighter ? '战机' : '舰船';
+  $('#crumbName').textContent = item ? (item.name || '未命名') : (state.tab === 'json' ? 'JSON 源码' : '未选择');
+  $$('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === state.tab));
+  updateHistoryButtons();
+}
+function renderAll() {
+  if (!state.loaded) state.selected = null;
+  else {
+    const list = selectedList();
+    if (!state.selected || !list || !list[state.selected.index]) selectFirstAvailable();
+  }
+  renderSidebar();
+  renderTopbar();
+  renderContent();
+  updateValidationUI();
+  updateDirtyUI();
+}
+function renderContent() {
+  const host = $('#content');
+  if (state.tab === 'json') { renderJsonView(host); return; }
+  if (!state.loaded) { host.innerHTML = renderOnboarding(); return; }
+  const item = selectedItem();
+  if (!item) { host.innerHTML = renderNoSelection(); return; }
+  const isFighter = state.selected.group === 'fighters';
+  host.innerHTML = `<div class="content-inner">${renderHero(item, isFighter)}${isFighter ? renderFighterCard(item) : ''}${renderBasicCard(item, isFighter)}${renderSystemsSection(item)}</div>`;
+}
+function renderOnboarding() {
+  const draft = loadDraft();
+  return `<div class="empty-state">
+    <div class="big-icon">◈</div>
+    <h2>RebuildBeta 数据修改工具</h2>
+    <p>可视化编辑 <code>rebuildbeta_data.json</code> 中的舰船、系统、武器、弹药与战机数据，保存格式与 C++ 加载器完全一致。</p>
+    <div class="drop-zone" data-action="open-file">
+      <div style="font-size:15px;font-weight:600;margin-bottom:5px;">把 rebuildbeta_data.json 拖到这里</div>
+      <div class="hint">或点击此区域选择文件 · 也支持粘贴 / 导入任意合法 JSON</div>
+    </div>
+    <div class="empty-actions">
+      <button type="button" class="btn primary" data-action="open-file">打开 rebuildbeta_data.json</button>
+      ${draft ? `<button type="button" class="btn" data-action="restore-draft">恢复上次草稿（${new Date(draft.savedAt).toLocaleString('zh-CN')}）</button>` : ''}
+      <button type="button" class="btn" data-action="new-data">新建空白数据</button>
+    </div>
+    <p class="hint" style="margin-top:16px;">在 Edge / Chrome 中打开文件后，点击“保存”可直接写回原文件；其他环境会下载新的 rebuildbeta_data.json。</p>
+  </div>`;
+}
+function renderNoSelection() {
+  return `<div class="empty-state">
+    <div class="big-icon">＋</div>
+    <h2>还没有可编辑的条目</h2>
+    <p>在左侧新建一艘舰船或一架战机开始编辑；也可以从文件重新载入数据。</p>
+    <div class="empty-actions">
+      <button type="button" class="btn primary" data-action="add-ship">+ 新建舰船</button>
+      <button type="button" class="btn" data-action="add-fighter">+ 新建战机</button>
+      <button type="button" class="btn" data-action="open-file">打开文件</button>
+    </div>
+  </div>`;
+}
+function renderHero(ship, isFighter) {
+  const base = selectedPath();
+  const list = selectedList() || [];
+  const group = state.selected.group;
+  const idx = state.selected.index;
+  return `<section class="card hero">
+    <div class="hero-top">
+      <span class="badge">${isFighter ? '战机' : '舰船'}</span>
+      <span class="badge gray">${esc(SHIP_TYPES[ship.type] || '未知舰级')} · ${esc(SHIP_MODELS[ship.model] || '?')} 型</span>
+      <span class="badge gray">指挥值 ${esc(ship.commandValue)}</span>
+      ${isFighter ? `<span class="badge command">${esc(ship.targetCategory || '战机')}</span>` : ''}
+      <div class="card-tools" style="margin-left:auto; position:relative; z-index:2;">
+        <button type="button" class="btn icon small" data-action="move-ship" data-dir="-1" title="上移" ${idx === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="btn icon small" data-action="move-ship" data-dir="1" title="下移" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="btn small" data-action="duplicate-ship" title="复制当前条目">复制</button>
+        <button type="button" class="btn small danger" data-action="delete-ship" title="删除当前条目">删除</button>
+      </div>
+    </div>
+    <input class="hero-name" type="text" data-bind="${base}.name" data-type="string" value="${esc(ship.name)}" placeholder="名称" aria-label="名称">
+    <div class="stats-grid" id="shipStats">${renderStatsHtml(ship)}</div>
+  </section>`;
+}
+function renderBasicCard(ship, isFighter) {
+  const p = selectedPath();
+  const typeOptions = SHIP_TYPES.map((label, i) => [i, `${i} · ${label}`]);
+  const modelOptions = SHIP_MODELS.map((label, i) => [i, `${i} · ${label}`]);
+  return `<section class="card">
+    <div class="card-head"><div class="card-title">基础属性 <span class="sub">${isFighter ? 'Ship 基类字段，与舰船一致' : 'Ship 基础档案'}</span></div></div>
+    <div class="card-body"><div class="grid">
+      ${fieldWrap('舰级 type', inpSelect(p + '.type', ship.type, typeOptions, { int: true }))}
+      ${fieldWrap('型号 model', inpSelect(p + '.model', ship.model, modelOptions, { int: true }))}
+      ${fieldWrap('指挥值 commandValue', inpNumber(p + '.commandValue', ship.commandValue, { int: true }))}
+      ${fieldWrap('坐标 X positionX', inpNumber(p + '.positionX', ship.positionX, { unit: 'km' }))}
+      ${fieldWrap('坐标 Y positionY', inpNumber(p + '.positionY', ship.positionY, { unit: 'km' }))}
+      ${fieldWrap('雷达屏蔽 radarShielding', inpNumber(p + '.radarShielding', ship.radarShielding, { step: '0.01' }), { hint: '0~1 概率' })}
+      ${fieldWrap('隐身能力 stealthAbility', inpNumber(p + '.stealthAbility', ship.stealthAbility, { step: '0.01' }))}
+      ${fieldWrap('攻击时间缩减 attackTimeReduction', inpNumber(p + '.attackTimeReduction', ship.attackTimeReduction, { step: '0.01' }), { hint: '0~1，武器攻击时间 × (1 - 该值)' })}
+      ${fieldWrap('最大结构值 maxStructure', inpNumber(p + '.maxStructure', ship.maxStructure), { hint: '≤ 0 时由装甲系统初始化' })}
+      ${fieldWrap('当前结构值 currentStructure', inpNumber(p + '.currentStructure', ship.currentStructure))}
+    </div></div>
+  </section>`;
+}
+function renderFighterCard(fighter) {
+  const p = selectedPath();
+  const catOptions = TARGET_CATEGORIES.map(c => [c, c]);
+  if (!catOptions.some(o => o[0] === fighter.targetCategory)) catOptions.push([fighter.targetCategory, fighter.targetCategory + '（自定义）']);
+  return `<section class="card">
+    <div class="card-head"><div class="card-title">战机属性 <span class="sub">Fighter 派生字段</span></div></div>
+    <div class="card-body"><div class="grid">
+      ${fieldWrap('类型 fighterType', inpSelect(p + '.fighterType', fighter.fighterType, selectOptionsFromLabels(FIGHTER_TYPES), { int: true }))}
+      ${fieldWrap('被锁定类别 targetCategory', inpSelect(p + '.targetCategory', fighter.targetCategory, catOptions))}
+      ${fieldWrap('编组数量 groupCount', inpNumber(p + '.groupCount', fighter.groupCount, { int: true }))}
+      ${fieldWrap('单组占用机库 hangarCostPerGroup', inpNumber(p + '.hangarCostPerGroup', fighter.hangarCostPerGroup, { int: true }))}
+      ${fieldWrap('飞行速度 flightSpeed', inpNumber(p + '.flightSpeed', fighter.flightSpeed))}
+      ${fieldWrap('出仓时间 launchTime', inpNumber(p + '.launchTime', fighter.launchTime, { unit: 's' }))}
+      ${fieldWrap('补给时间 resupplyTime', inpNumber(p + '.resupplyTime', fighter.resupplyTime, { unit: 's' }))}
+      ${fieldWrap('攻击距离 attackRange', inpNumber(p + '.attackRange', fighter.attackRange))}
+      ${fieldWrap('携带弹药 ammoCount', inpNumber(p + '.ammoCount', fighter.ammoCount, { int: true }))}
+      ${fieldWrap('攻击轮数 attackRounds', inpNumber(p + '.attackRounds', fighter.attackRounds, { int: true }))}
+      ${fieldWrap('母舰 ID motherShipId', inpNumber(p + '.motherShipId', fighter.motherShipId, { int: true }), { hint: '演习时母舰运行时 ID，一般留 0' })}
+      <div class="field span-all"><label>战机索敌序列 targetSequence</label>${renderSeqEditor(fighter.targetSequence, p + '.targetSequence')}</div>
+    </div></div>
+  </section>`;
+}
+function renderSystemsSection(ship) {
+  const p = selectedPath();
+  const addBtns = SYSTEM_KINDS.map(k => `<button type="button" class="btn small" data-action="add-system" data-kind="${k}">+ ${esc(SYSTEM_KIND_LABEL[k])}</button>`).join('');
+  return `<div class="subhead"><h2>系统</h2><span class="count">${ship.systems.length} 个</span><span class="line"></span></div>
+    <div class="add-bar"><span class="label">添加系统：</span>${addBtns}</div>
+    ${ship.systems.map((sys, si) => renderSystemCard(sys, si, ship, p)).join('') || `<div class="empty-units">该${state.selected.group === 'fighters' ? '战机' : '舰船'}还没有系统，点击上方按钮添加。</div>`}`;
+}
+function renderSystemCard(sys, si, ship, base) {
+  const p = `${base}.systems.${si}`;
+  const ck = `s-${si}`;
+  const collapsed = state.collapsed.has(ck);
+  const kind = sys.kind;
+  let fields = '';
+  if (kind === 'Armor') fields = `
+    ${fieldWrap('结构值 shipStructure', inpNumber(p + '.shipStructure', sys.shipStructure))}
+    ${fieldWrap('动能抗性 kineticResistance', inpNumber(p + '.kineticResistance', sys.kineticResistance), { hint: '固定扣减：伤害 - 该值' })}
+    ${fieldWrap('热能抗性 thermalResistance', inpNumber(p + '.thermalResistance', sys.thermalResistance, { step: '0.01' }), { hint: '0~1 比例' })}
+    ${fieldWrap('光学抗性 opticalResistance', inpNumber(p + '.opticalResistance', sys.opticalResistance, { step: '0.01' }), { hint: '0~1 指数抗性' })}`;
+  else if (kind === 'Perception') fields = `
+    ${fieldWrap('导弹/鱼雷命中降低', inpNumber(p + '.torpedoMissileHitReduction', sys.torpedoMissileHitReduction, { step: '0.01' }))}
+    ${fieldWrap('激光命中降低', inpNumber(p + '.laserHitReduction', sys.laserHitReduction, { step: '0.01' }))}
+    ${fieldWrap('轨道炮/离子命中降低', inpNumber(p + '.railgunIonHitReduction', sys.railgunIonHitReduction, { step: '0.01' }))}`;
+  else if (kind === 'Power') fields = `${fieldWrap('舰船速度 shipSpeed', inpNumber(p + '.shipSpeed', sys.shipSpeed))}`;
+  else if (kind === 'Command') fields = `
+    ${fieldWrap('阵型 formationType', inpSelect(p + '.formationType', sys.formationType, selectOptionsFromLabels(FORMATION_TYPES), { int: true }))}
+    ${fieldWrap('默认间距 defaultSpacing', inpNumber(p + '.defaultSpacing', sys.defaultSpacing), { hint: '0 = 从阵型文字/默认值推导' })}
+    ${fieldWrap('间距下降 spacingReduction', inpNumber(p + '.spacingReduction', sys.spacingReduction, { step: '0.01' }))}
+    ${fieldWrap('圆形作战 circularFormation', inpBool(p + '.circularFormation', sys.circularFormation))}
+    ${fieldWrap('密集布阵 denseFormation', inpBool(p + '.denseFormation', sys.denseFormation))}
+    ${fieldWrap('阵型文字 formationText', inpText(p + '.formationText', sys.formationText, { placeholder: '例如：间距 1200' }), { cls: 'span2' })}`;
+  else if (kind === 'Storage') fields = `
+    ${fieldWrap('仓储容量 storageCapacity', inpNumber(p + '.storageCapacity', sys.storageCapacity))}
+    ${fieldWrap('当前仓储 currentStorage', inpNumber(p + '.currentStorage', sys.currentStorage))}`;
+
+  const nrOptions = SYSTEM_NUMBERS.map((label, i) => [i, `${i} · ${label}`]);
+  const unitButtons = [];
+  unitButtons.push(`<button type="button" class="btn small" data-action="add-unit" data-kind="Weapon" data-si="${si}">+ 武器</button>`);
+  unitButtons.push(`<button type="button" class="btn small" data-action="add-unit" data-kind="CarrierHangar" data-si="${si}">+ 机库</button>`);
+  if (kind === 'Perception') unitButtons.push(`<button type="button" class="btn small" data-action="add-unit" data-kind="Radar" data-si="${si}">+ 雷达</button>`);
+  else unitButtons.push(`<button type="button" class="btn small" data-action="add-unit" data-kind="Radar" data-si="${si}" title="雷达通常放在感知系统中">+ 雷达</button>`);
+
+  return `<section class="card system-card${collapsed ? ' collapsed' : ''}" data-system-index="${si}">
+    <div class="card-head">
+      <button type="button" class="collapse-btn" data-action="toggle-system" data-ck="${ck}" title="展开/折叠">${collapsed ? '▶' : '▼'}</button>
+      <div class="card-title">
+        <span class="badge ${SYSTEM_KIND_BADGE[kind] || 'gray'}">${esc(SYSTEM_KIND_LABEL[kind] || kind)}</span>
+        <span>${esc(sys.name || '未命名系统')}</span>
+        <span class="sub">编号 ${si} · 槽位 ${SYSTEM_NUMBERS[sys.systemNumber] ?? sys.systemNumber} · ${sys.units.length} 单元</span>
+      </div>
+      <div class="card-tools">
+        <button type="button" class="btn icon small" data-action="move-system" data-dir="-1" data-si="${si}" title="上移" ${si === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="btn icon small" data-action="move-system" data-dir="1" data-si="${si}" title="下移" ${si === ship.systems.length - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="btn small" data-action="duplicate-system" data-si="${si}" title="复制系统">复制</button>
+        <button type="button" class="btn small danger" data-action="delete-system" data-si="${si}" title="删除系统">删除</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="grid">
+        ${fieldWrap('系统类型 kind', inpSelect(p + '.kind', kind, SYSTEM_KINDS.map(k => [k, `${k} · ${SYSTEM_KIND_LABEL[k]}`]), { attrs: 'data-change="system-kind" data-si="' + si + '"' }), { hint: '切换类型会重建该系统字段' })}
+        ${fieldWrap('系统名称 name', inpText(p + '.name', sys.name))}
+        ${fieldWrap('分组名 groupName', inpText(p + '.groupName', sys.groupName))}
+        ${fieldWrap('槽位编号 systemNumber', inpSelect(p + '.systemNumber', sys.systemNumber, nrOptions, { int: true }))}
+        ${fields}
+      </div>
+      <div class="subhead" style="margin:14px 0 8px;"><h2 style="font-size:12.5px;">系统单元</h2><span class="count">${sys.units.length}</span><span class="line"></span></div>
+      ${sys.units.map((u, ui) => renderUnitCard(u, si, ui, sys, ship, base)).join('') || '<div class="empty-units">此系统内暂无单元</div>'}
+      <div class="add-bar" style="margin:10px 0 0;"><span class="label">添加单元：</span>${unitButtons.join('')}</div>
+    </div>
+  </section>`;
+}
+function unitKindLabel(u) { return { Weapon: '武器', CarrierHangar: '机库', Radar: '雷达', Unit: '单元' }[u.kind] || u.kind; }
+function unitKindBadge(u) { return { Weapon: 'weapon', CarrierHangar: 'command', Radar: 'perception', Unit: 'gray' }[u.kind] || 'gray'; }
+function renderUnitCard(u, si, ui, sys, ship, base) {
+  const p = `${base}.systems.${si}.units.${ui}`;
+  const ck = `u-${si}-${ui}`;
+  const collapsed = state.collapsed.has(ck);
+  const total = sys.units.length;
+  let sub = '';
+  if (u.kind === 'Weapon') sub = `${u.count} 门 · ${AMMO_TYPES[u.ammo.ammoType] || '?'} · 射程 ${fmt(u.range)}${u.antiAir ? ' · 防空' : ''}`;
+  else if (u.kind === 'Radar') sub = `${RADAR_TYPES[u.radarType] || '?'} · E ${fmt(u.anchorAbility)} · ${fmt(u.anchorDistance)}`;
+  else if (u.kind === 'CarrierHangar') sub = `容量 ${fmt(u.hangarCapacity)}`;
+  let body = '';
+  if (u.kind === 'Weapon') {
+    const ammoOptions = AMMO_TYPES.map((label, i) => [i, `${i} · ${label}`]);
+    const missileOptions = MISSILE_TYPES.map((label, i) => [i, `${i} · ${label}`]);
+    body = `
+      <div class="group-box">
+        <div class="group-title">基础参数</div>
+        <div class="grid">
+          ${fieldWrap('武器名称 name', inpText(p + '.name', u.name), { cls: 'span2' })}
+          ${fieldWrap('数量 count', inpNumber(p + '.count', u.count, { int: true }))}
+          ${fieldWrap('单次攻击弹药 ammoPerAttack', inpNumber(p + '.ammoPerAttack', u.ammoPerAttack, { int: true }))}
+          ${fieldWrap('射程 range', inpNumber(p + '.range', u.range))}
+          ${fieldWrap('是否为防空武器 antiAir', inpBool(p + '.antiAir', u.antiAir))}
+        </div>
+      </div>
+      <div class="group-box">
+        <div class="group-title">时间参数 <span class="tip">攻击间隔 = 冷却 + 充能/装弹 + 攻击时间 × (1 - 舰船攻击时间缩减)</span></div>
+        <div class="grid">
+          ${fieldWrap('冷却 cooldownTime', inpNumber(p + '.cooldownTime', u.cooldownTime, { unit: 's' }))}
+          ${fieldWrap('攻击时间 attackTime', inpNumber(p + '.attackTime', u.attackTime, { unit: 's' }))}
+          ${fieldWrap('装弹 reloadTime', inpNumber(p + '.reloadTime', u.reloadTime, { unit: 's' }))}
+          ${fieldWrap('充能 chargeTime', inpNumber(p + '.chargeTime', u.chargeTime, { unit: 's' }), { hint: '> 0 时优先于装弹时间' })}
+          ${fieldWrap('锁定 lockTime', inpNumber(p + '.lockTime', u.lockTime, { unit: 's' }))}
+        </div>
+        <div class="derived" data-wsi="${si}" data-wui="${ui}">${renderWeaponDerived(u, ship)}</div>
+      </div>
+      <div class="group-box">
+        <div class="group-title">弹药数据 <span class="tip">ammo · 非导弹/鱼雷武器生效；导弹/鱼雷只用于判定武器类别</span></div>
+        <div class="grid">
+          ${fieldWrap('弹药类型 ammoType', inpSelect(p + '.ammo.ammoType', u.ammo.ammoType, ammoOptions, { int: true }))}
+          ${fieldWrap('热能伤害 thermalDamage', inpNumber(p + '.ammo.thermalDamage', u.ammo.thermalDamage))}
+          ${fieldWrap('动能伤害 kineticDamage', inpNumber(p + '.ammo.kineticDamage', u.ammo.kineticDamage))}
+          ${fieldWrap('光能伤害 lightDamage', inpNumber(p + '.ammo.lightDamage', u.ammo.lightDamage))}
+          ${fieldWrap('无视护甲 armorPiercingDamage', inpNumber(p + '.ammo.armorPiercingDamage', u.ammo.armorPiercingDamage))}
+          ${fieldWrap('每枚仓储值 storageValue', inpNumber(p + '.ammo.storageValue', u.ammo.storageValue, { step: '0.01' }))}
+        </div>
+      </div>
+      <div class="group-box">
+        <div class="group-title">导弹数据 <span class="tip">missile · 当 ammoType 为 导弹(0) / 鱼雷(1) 时作为生效弹药与弹体属性</span></div>
+        <div class="grid">
+          ${fieldWrap('导弹名称 name', inpText(p + '.missile.name', u.missile.name))}
+          ${fieldWrap('导弹类型 type', inpSelect(p + '.missile.type', u.missile.type, missileOptions, { int: true }))}
+          ${fieldWrap('导弹弹药类型 ammoType', inpSelect(p + '.missile.ammoType', u.missile.ammoType, ammoOptions, { int: true }))}
+          ${fieldWrap('热能伤害 thermalDamage', inpNumber(p + '.missile.thermalDamage', u.missile.thermalDamage))}
+          ${fieldWrap('动能伤害 kineticDamage', inpNumber(p + '.missile.kineticDamage', u.missile.kineticDamage))}
+          ${fieldWrap('光能伤害 lightDamage', inpNumber(p + '.missile.lightDamage', u.missile.lightDamage))}
+          ${fieldWrap('无视护甲 armorPiercingDamage', inpNumber(p + '.missile.armorPiercingDamage', u.missile.armorPiercingDamage))}
+          ${fieldWrap('每枚仓储值 storageValue', inpNumber(p + '.missile.storageValue', u.missile.storageValue, { step: '0.01' }))}
+          ${fieldWrap('弹体结构值 structureValue', inpNumber(p + '.missile.structureValue', u.missile.structureValue))}
+          ${fieldWrap('隐身能力 stealthAbility', inpNumber(p + '.missile.stealthAbility', u.missile.stealthAbility))}
+          ${fieldWrap('雷达屏蔽 radarShielding', inpNumber(p + '.missile.radarShielding', u.missile.radarShielding, { step: '0.01' }))}
+          ${fieldWrap('巡航速度 cruiseSpeed', inpNumber(p + '.missile.cruiseSpeed', u.missile.cruiseSpeed), { hint: '飞行时间 = 距离 / 巡航速度' })}
+        </div>
+      </div>
+      <div class="group-box">
+        <div class="group-title">索敌序列 <span class="tip">targetSequence · 由高到低逐级选择距离最近的目标，空序列则自动索敌最近敌方舰船</span></div>
+        ${renderSeqEditor(u.targetSequence, p + '.targetSequence')}
+      </div>`;
+  } else if (u.kind === 'CarrierHangar') {
+    body = `<div class="grid">
+      ${fieldWrap('机库名称 name', inpText(p + '.name', u.name), { cls: 'span2' })}
+      ${fieldWrap('机库容量 hangarCapacity', inpNumber(p + '.hangarCapacity', u.hangarCapacity, { int: true }))}
+      ${fieldWrap('冷却缩减 cooldownReduction', inpNumber(p + '.cooldownReduction', u.cooldownReduction, { step: '0.01' }))}
+      ${fieldWrap('速度增幅 speedIncrease', inpNumber(p + '.speedIncrease', u.speedIncrease, { step: '0.01' }))}
+      ${fieldWrap('光学伤害增幅 opticalDamageIncrease', inpNumber(p + '.opticalDamageIncrease', u.opticalDamageIncrease, { step: '0.01' }))}
+      ${fieldWrap('充能缩减 chargeReduction', inpNumber(p + '.chargeReduction', u.chargeReduction, { step: '0.01' }))}
+      ${fieldWrap('攻击时间缩减 attackTimeReduction', inpNumber(p + '.attackTimeReduction', u.attackTimeReduction, { step: '0.01' }))}
+    </div>`;
+  } else if (u.kind === 'Radar') {
+    body = `<div class="grid">
+      ${fieldWrap('雷达名称 name', inpText(p + '.name', u.name), { cls: 'span2' })}
+      ${fieldWrap('雷达类型 radarType', inpSelect(p + '.radarType', u.radarType, selectOptionsFromLabels(RADAR_TYPES), { int: true }))}
+      ${fieldWrap('锚定能力 anchorAbility', inpNumber(p + '.anchorAbility', u.anchorAbility), { hint: '公式中的 E' })}
+      ${fieldWrap('锚定距离 anchorDistance', inpNumber(p + '.anchorDistance', u.anchorDistance))}
+    </div>`;
+  } else {
+    body = `<div class="hint">通用单元仅保留 kind 与 unitType，不参与战斗计算。</div>`;
+  }
+  return `<div class="unit-card${collapsed ? ' collapsed' : ''}" data-unit-index="${ui}">
+    <div class="unit-head">
+      <button type="button" class="collapse-btn" data-action="toggle-unit" data-ck="${ck}" title="展开/折叠">${collapsed ? '▶' : '▼'}</button>
+      <span class="badge ${unitKindBadge(u)}">${esc(unitKindLabel(u))}</span>
+      <span class="unit-title">${esc(u.name || unitKindLabel(u))}</span>
+      <span class="hint">${esc(sub)}</span>
+      <div class="card-tools">
+        <button type="button" class="btn icon small" data-action="move-unit" data-dir="-1" data-si="${si}" data-ui="${ui}" title="上移" ${ui === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="btn icon small" data-action="move-unit" data-dir="1" data-si="${si}" data-ui="${ui}" title="下移" ${ui === total - 1 ? 'disabled' : ''}>↓</button>
+        <button type="button" class="btn small" data-action="duplicate-unit" data-si="${si}" data-ui="${ui}" title="复制单元">复制</button>
+        <button type="button" class="btn small danger" data-action="delete-unit" data-si="${si}" data-ui="${ui}" title="删除单元">删除</button>
+      </div>
+    </div>
+    <div class="unit-body">${body}</div>
+  </div>`;
+}
+function renderSeqEditor(seq, seqPath) {
+  const tiers = Array.isArray(seq) ? seq : [];
+  const tierHtml = tiers.map((tier, ti) => {
+    const chips = (tier || []).map((token, ki) => `<span class="seq-chip">${esc(token)}<button type="button" data-action="remove-token" data-seq="${seqPath}" data-ti="${ti}" data-token="${ki}" title="移除">×</button></span>`).join('');
+    return `<div class="seq-tier">
+      <span class="seq-tier-idx">#${ti + 1}</span>
+      <div class="seq-tokens">${chips}<input class="seq-input" type="text" data-token-input="1" data-seq="${seqPath}" data-ti="${ti}" list="targetList" placeholder="输入后回车…" autocomplete="off"></div>
+      <button type="button" class="btn icon small" data-action="remove-tier" data-seq="${seqPath}" data-ti="${ti}" title="删除此优先级">×</button>
+    </div>`;
+  }).join('');
+  const presets = TARGET_PRESETS.map((preset, i) => `<button type="button" class="preset-btn" data-action="apply-preset" data-seq="${seqPath}" data-preset="${i}" title="${esc(preset.seq.map(t => t.join(' / ')).join(' → '))}">${esc(preset.label)}</button>`).join('');
+  return `<div class="seq-editor" data-seq-root="${seqPath}">
+    ${tierHtml || '<div class="hint">暂无索敌层级，点击下方“+ 添加优先级”创建。</div>'}
+    <div class="seq-presets">
+      <button type="button" class="preset-btn" data-action="add-tier" data-seq="${seqPath}">+ 添加优先级</button>
+      <span class="hint" style="align-self:center;">预设：</span>${presets}
+      ${tiers.length ? `<button type="button" class="preset-btn" data-action="clear-seq" data-seq="${seqPath}">清空</button>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+ * 5. 修改操作与结构变更
+ * ============================================================ */
+function toast(message, kind = '') {
+  const el = $('#toast');
+  el.textContent = message;
+  el.className = 'toast show' + (kind ? ' ' + kind : '');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { el.className = 'toast' + (kind ? ' ' + kind : ''); }, 3200);
+}
+function askConfirm(title, text, okLabel = '确认') {
+  return new Promise(resolve => {
+    const dlg = $('#confirmDialog');
+    $('#confirmTitle').textContent = title;
+    $('#confirmText').textContent = text;
+    $('#confirmOk').textContent = okLabel;
+    const cleanup = result => {
+      $('#confirmOk').removeEventListener('click', onOk);
+      $('#confirmCancel').removeEventListener('click', onCancel);
+      dlg.removeEventListener('cancel', onCancel);
+      if (dlg.open) dlg.close();
+      resolve(result);
+    };
+    const onOk = () => cleanup(true);
+    const onCancel = e => { if (e) e.preventDefault(); cleanup(false); };
+    $('#confirmOk').addEventListener('click', onOk);
+    $('#confirmCancel').addEventListener('click', onCancel);
+    dlg.addEventListener('cancel', onCancel);
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else cleanup(window.confirm(title + '\n' + text));
+  });
+}
+function uniqueName(base, names) {
+  const set = new Set(names.map(n => String(n)));
+  if (!set.has(base)) return base;
+  for (let i = 2; i < 1000; i++) {
+    const candidate = `${base} ${i}`;
+    if (!set.has(candidate)) return candidate;
+  }
+  return base + ' ' + Date.now();
+}
+function rerenderKeepingScroll(scrollFn) {
+  const c = $('#content');
+  const top = c ? c.scrollTop : 0;
+  renderAll();
+  if (c) c.scrollTop = top;
+  if (typeof scrollFn === 'function') setTimeout(scrollFn, 0);
+}
+function afterStructuralChange(message) {
+  pushHistorySnapshot();
+  scheduleDraft();
+  rerenderKeepingScroll();
+  if (message) toast(message);
+}
+function defaultShipObject(isFighter, name) {
+  if (isFighter) {
+    const fighter = normalizeShip({
+      kind: 'fighter', name, type: 0, model: 0, commandValue: 0,
+      radarShielding: 0, stealthAbility: 0, attackTimeReduction: 0,
+      maxStructure: 100, currentStructure: 100,
+      fighterType: 0, targetCategory: '战机', groupCount: 1, hangarCostPerGroup: 1,
+      flightSpeed: 1000, launchTime: 1, resupplyTime: 1, attackRange: 1000,
+      ammoCount: 0, attackRounds: 1, motherShipId: 0, targetSequence: [],
+      systems: [blankSystem('Perception'), blankSystem('System')]
+    }, true);
+    fighter.systems[1].name = '武器系统';
+    fighter.systems[1].units.push(blankWeapon());
+    return fighter;
+  }
+  const armor = blankSystem('Armor'); armor.shipStructure = 1000;
+  const perception = blankSystem('Perception');
+  const power = blankSystem('Power');
+  const command = blankSystem('Command');
+  const storage = blankSystem('Storage');
+  const weapons = blankSystem('System'); weapons.name = '武器系统'; weapons.units.push(blankWeapon());
+  return normalizeShip({
+    kind: 'ship', name, type: 2, model: 0, commandValue: 1,
+    radarShielding: 0, stealthAbility: 0, attackTimeReduction: 0,
+    maxStructure: 1000, currentStructure: 1000,
+    systems: [armor, perception, power, command, storage, weapons]
+  }, false);
+}
+function blankUnit(kind, sys) {
+  if (kind === 'Radar') return normalizeUnit({ kind: 'Radar', unitType: 4, name: '新雷达', radarType: 2, anchorAbility: 0, anchorDistance: 0 });
+  if (kind === 'CarrierHangar') return normalizeUnit({ kind: 'CarrierHangar', unitType: 3, name: '舰载机机库', hangarCapacity: 0 });
+  const w = blankWeapon();
+  const isAA = !!(sys && /防空|拦截/.test(sys.name || ''));
+  if (isAA) {
+    w.name = '新防空武器'; w.antiAir = true; w.range = 10000;
+    w.ammo = Object.assign(blankAmmo(), { ammoType: 3 });
+    w.targetSequence = [['导弹', '鱼雷'], ['战机', '护航艇', '无人机']];
+  }
+  return normalizeUnit(w);
+}
+function convertSystem(si, newKind) {
+  const ship = selectedItem(); if (!ship) return;
+  const old = ship.systems[si]; if (!old) return;
+  const fresh = blankSystem(newKind);
+  const defaultNames = new Set(SYSTEM_KINDS.map(k => blankSystem(k).name));
+  fresh.name = defaultNames.has(old.name) ? fresh.name : (old.name || fresh.name);
+  fresh.groupName = old.groupName || '';
+  fresh.systemNumber = old.systemNumber;
+  fresh.units = Array.isArray(old.units) ? old.units : [];
+  ship.systems[si] = fresh;
+}
+function seqByPath(path) {
+  let seq = getPath(state.data, path);
+  if (!Array.isArray(seq)) { seq = []; setPath(state.data, path, seq); }
+  return seq;
+}
+function commitTokenInput(input) {
+  if (!input) return;
+  const raw = input.value.trim();
+  if (!raw) return;
+  const seqPath = input.dataset.seq;
+  const ti = Number(input.dataset.ti);
+  const seq = seqByPath(seqPath);
+  const tier = seq[ti];
+  if (!Array.isArray(tier)) return;
+  const tokens = raw.split(/[,，|、\s]+/).map(s => s.trim()).filter(Boolean);
+  let changed = false;
+  for (const token of tokens) {
+    if (!tier.includes(token)) { tier.push(token); changed = true; }
+  }
+  if (!changed) { input.value = ''; return; }
+  pushHistorySnapshot();
+  scheduleDraft();
+  const c = $('#content'); const top = c ? c.scrollTop : 0;
+  renderAll();
+  if (c) c.scrollTop = top;
+  setTimeout(() => {
+    const next = $$('[data-token-input]').find(el => el.dataset.seq === seqPath && Number(el.dataset.ti) === ti);
+    if (next) next.focus();
+  }, 0);
+}
+
+/* ============================================================
+ * 6. 数据校验
+ * ============================================================ */
+function validateData() {
+  const issues = [];
+  const add = (sev, msg, where, focus) => issues.push({ sev, msg, where, focus });
+  const data = state.data;
+  const near = (a, b) => Math.abs(num(a) - num(b)) < 1e-6;
+  const checkRange = (value, min, max, label, where, focus, sev = 'warn', unit = '') => {
+    const n = Number(value);
+    if (!Number.isFinite(n)) { add('error', `${label} 不是有效数字`, where, focus); return; }
+    if (n < min || n > max) add(sev, `${label} = ${fmt(n)}${unit} 超出建议范围 ${min} ~ ${max}${unit}`, where, focus);
+  };
+  const seenNames = new Map();
+
+  const groups = [['ships', '舰船'], ['fighters', '战机']];
+  for (const [group, groupLabel] of groups) {
+    const list = data[group] || [];
+    list.forEach((ship, index) => {
+      const whereBase = `${groupLabel}「${ship.name || '未命名'}」`;
+      const focus = { group, index };
+      const shipWhere = `#${index} ${whereBase}`;
+      if (!String(ship.name || '').trim()) add('warn', '名称为空，演习列表中将难以辨认', shipWhere + ' · name', focus);
+      if (seenNames.has(ship.name)) add('warn', `名称与${seenNames.get(ship.name)}重复`, shipWhere + ' · name', focus);
+      else seenNames.set(ship.name, shipWhere);
+      if (!Number.isInteger(ship.type) || ship.type < 0 || ship.type > 6) add('error', `舰级 type = ${ship.type} 无效（合法值 0~6）`, shipWhere + ' · type', focus);
+      if (!Number.isInteger(ship.model) || ship.model < 0 || ship.model > 7) add('error', `型号 model = ${ship.model} 无效（合法值 0~7）`, shipWhere + ' · model', focus);
+      checkRange(ship.radarShielding, 0, 1, '雷达屏蔽 radarShielding', shipWhere + ' · radarShielding', focus, 'warn');
+      checkRange(ship.stealthAbility, 0, Infinity, '隐身能力 stealthAbility', shipWhere + ' · stealthAbility', focus, 'warn');
+      checkRange(ship.attackTimeReduction, 0, 1, '攻击时间缩减 attackTimeReduction', shipWhere + ' · attackTimeReduction', focus, 'warn');
+      checkRange(ship.maxStructure, 0, Infinity, '最大结构值 maxStructure', shipWhere + ' · maxStructure', focus, 'error');
+      checkRange(ship.currentStructure, 0, Infinity, '当前结构值 currentStructure', shipWhere + ' · currentStructure', focus, 'error');
+      if (num(ship.currentStructure) > num(ship.maxStructure) && num(ship.maxStructure) > 0) {
+        add('warn', `当前结构值 ${fmt(ship.currentStructure)} 大于最大结构值 ${fmt(ship.maxStructure)}`, shipWhere + ' · currentStructure', focus);
+      }
+      if (group === 'fighters') {
+        if (!['战机', '护航艇', '无人机'].includes(ship.targetCategory)) add('warn', `targetCategory = "${ship.targetCategory}" 不是 战机/护航艇/无人机，可能无法被对应索敌匹配`, shipWhere + ' · targetCategory', focus);
+        if (!Number.isInteger(ship.groupCount) || ship.groupCount < 1) add('error', '编组数量 groupCount 必须为 ≥ 1 的整数', shipWhere + ' · groupCount', focus);
+        if (!Number.isInteger(ship.hangarCostPerGroup) || ship.hangarCostPerGroup < 0) add('error', '单组占用机库 hangarCostPerGroup 必须为 ≥ 0 的整数', shipWhere + ' · hangarCostPerGroup', focus);
+        checkRange(ship.attackRounds, 1, Infinity, '攻击轮数 attackRounds', shipWhere + ' · attackRounds', focus, 'error');
+      }
+
+      const stats = shipStats(ship);
+      let hasArmor = false, armorTotal = 0;
+      let hasStorage = false;
+      (ship.systems || []).forEach((sys, si) => {
+        const sysWhere = `${shipWhere} · 系统[${si}] ${sys.name || ''}`;
+        const sysFocus = { group, index, si };
+        if (!String(sys.name || '').trim()) add('warn', '系统名称为空', sysWhere + ' · name', sysFocus);
+        if (!Number.isInteger(sys.systemNumber) || sys.systemNumber < 0 || sys.systemNumber > 12) add('warn', `槽位编号 systemNumber = ${sys.systemNumber} 超出 0~12（M~L）`, sysWhere + ' · systemNumber', sysFocus);
+        if (sys.kind === 'Armor') {
+          hasArmor = true; armorTotal += num(sys.shipStructure);
+          checkRange(sys.shipStructure, 0, Infinity, '装甲结构值 shipStructure', sysWhere + ' · shipStructure', sysFocus, 'error');
+          checkRange(sys.kineticResistance, 0, Infinity, '动能抗性 kineticResistance', sysWhere + ' · kineticResistance', sysFocus, 'warn');
+          checkRange(sys.thermalResistance, 0, 1, '热能抗性 thermalResistance', sysWhere + ' · thermalResistance', sysFocus, 'warn');
+          checkRange(sys.opticalResistance, 0, 1, '光学抗性 opticalResistance', sysWhere + ' · opticalResistance', sysFocus, 'warn');
+        } else if (sys.kind === 'Perception') {
+          checkRange(sys.torpedoMissileHitReduction, 0, 1, '导弹/鱼雷命中降低', sysWhere + ' · torpedoMissileHitReduction', sysFocus, 'warn');
+          checkRange(sys.laserHitReduction, 0, 1, '激光命中降低', sysWhere + ' · laserHitReduction', sysFocus, 'warn');
+          checkRange(sys.railgunIonHitReduction, 0, 1, '轨道炮/离子命中降低', sysWhere + ' · railgunIonHitReduction', sysFocus, 'warn');
+        } else if (sys.kind === 'Power') {
+          checkRange(sys.shipSpeed, 0, Infinity, '舰船速度 shipSpeed', sysWhere + ' · shipSpeed', sysFocus, 'warn');
+        } else if (sys.kind === 'Command') {
+          checkRange(sys.spacingReduction, 0, 1, '间距下降 spacingReduction', sysWhere + ' · spacingReduction', sysFocus, 'warn');
+          checkRange(sys.defaultSpacing, 0, Infinity, '默认间距 defaultSpacing', sysWhere + ' · defaultSpacing', sysFocus, 'warn');
+          if (![0, 1, 2].includes(sys.formationType)) add('error', `阵型 formationType = ${sys.formationType} 无效（0方形 1矩形 2圆环）`, sysWhere + ' · formationType', sysFocus);
+        } else if (sys.kind === 'Storage') {
+          hasStorage = true;
+          checkRange(sys.storageCapacity, 0, Infinity, '仓储容量 storageCapacity', sysWhere + ' · storageCapacity', sysFocus, 'error');
+          checkRange(sys.currentStorage, 0, Infinity, '当前仓储 currentStorage', sysWhere + ' · currentStorage', sysFocus, 'error');
+          if (num(sys.currentStorage) > num(sys.storageCapacity) && num(sys.storageCapacity) > 0) add('warn', `当前仓储 ${fmt(sys.currentStorage)} 大于容量 ${fmt(sys.storageCapacity)}`, sysWhere + ' · currentStorage', sysFocus);
+        }
+        (sys.units || []).forEach((u, ui) => {
+          const unitWhere = `${sysWhere} · 单元[${ui}] ${u.name || unitKindLabel(u)}`;
+          const unitFocus = { group, index, si, ui };
+          if (u.kind === 'Weapon') {
+            if (!Number.isInteger(u.count) || u.count < 1) add('error', `数量 count = ${u.count} 必须为 ≥ 1 的整数`, unitWhere + ' · count', unitFocus);
+            if (!Number.isInteger(u.ammoPerAttack) || u.ammoPerAttack < 1) add('error', `单次攻击弹药 ammoPerAttack = ${u.ammoPerAttack} 必须为 ≥ 1 的整数`, unitWhere + ' · ammoPerAttack', unitFocus);
+            if (!Number.isInteger(u.ammo.ammoType) || u.ammo.ammoType < 0 || u.ammo.ammoType > 5) add('error', `弹药类型 ammo.ammoType = ${u.ammo.ammoType} 无效（0~5）`, unitWhere + ' · ammo.ammoType', unitFocus);
+            if (!Number.isInteger(u.missile.ammoType) || u.missile.ammoType < 0 || u.missile.ammoType > 5) add('error', `导弹弹药类型 missile.ammoType = ${u.missile.ammoType} 无效（0~5）`, unitWhere + ' · missile.ammoType', unitFocus);
+            if (!Number.isInteger(u.missile.type) || u.missile.type < 0 || u.missile.type > 3) add('error', `导弹类型 missile.type = ${u.missile.type} 无效（0~3）`, unitWhere + ' · missile.type', unitFocus);
+            ['cooldownTime', 'attackTime', 'reloadTime', 'chargeTime', 'lockTime', 'range'].forEach(key => {
+              if (num(u[key]) < 0) add('error', `${key} 不能为负数`, unitWhere + ' · ' + key, unitFocus);
+            });
+            if (isMissileWeapon(u) && num(u.missile.cruiseSpeed) <= 0) add('warn', '导弹/鱼雷的巡航速度 cruiseSpeed ≤ 0，飞行时间会异常（除零/瞬时命中）', unitWhere + ' · missile.cruiseSpeed', unitFocus);
+            if (isMissileWeapon(u) && !String(u.missile.name || '').trim()) add('warn', '导弹/鱼雷的 missile.name 为空', unitWhere + ' · missile.name', unitFocus);
+            if (u.antiAir && num(u.range) <= 0) add('warn', '防空武器射程 range ≤ 0，将无法拦截任何目标', unitWhere + ' · range', unitFocus);
+            if (hasStorage || stats.hasStorage) {
+              const cap = stats.capacity;
+              if (cap > 0 && weaponStorage(u) > cap) add('warn', `单次发射仓储消耗 ${fmt(weaponStorage(u))} 超过舰船仓储容量 ${fmt(cap)}，该武器将无法开火`, unitWhere + ' · count', unitFocus);
+            }
+            (u.targetSequence || []).forEach((tier, ti) => {
+              if (!tier.length) add('warn', `索敌序列第 ${ti + 1} 级为空`, unitWhere + ' · targetSequence', unitFocus);
+            });
+          } else if (u.kind === 'Radar') {
+            if (!Number.isInteger(u.radarType) || u.radarType < 0 || u.radarType > 2) add('error', `雷达类型 radarType = ${u.radarType} 无效（0反舰 1防空 2通用）`, unitWhere + ' · radarType', unitFocus);
+            checkRange(u.anchorAbility, 0, Infinity, '锚定能力 anchorAbility', unitWhere + ' · anchorAbility', unitFocus, 'warn');
+            checkRange(u.anchorDistance, 0, Infinity, '锚定距离 anchorDistance', unitWhere + ' · anchorDistance', unitFocus, 'warn');
+            if (sys.kind !== 'Perception') add('warn', '雷达单元不在 Perception（感知）系统中，C++ 加载后可能无法用于锚定判定', unitWhere, unitFocus);
+          } else if (u.kind === 'CarrierHangar') {
+            if (!Number.isInteger(u.hangarCapacity) || u.hangarCapacity < 0) add('error', '机库容量 hangarCapacity 必须为 ≥ 0 的整数', unitWhere + ' · hangarCapacity', unitFocus);
+            ['cooldownReduction', 'speedIncrease', 'opticalDamageIncrease', 'chargeReduction', 'attackTimeReduction'].forEach(key => checkRange(u[key], 0, 1, key, unitWhere + ' · ' + key, unitFocus, 'warn'));
+          }
+        });
+      });
+      if (hasArmor && num(ship.maxStructure) > 0 && !near(ship.maxStructure, armorTotal)) {
+        add('warn', `maxStructure = ${fmt(ship.maxStructure)} 与装甲 shipStructure 合计 ${fmt(armorTotal)} 不一致（打印/初始化口径会不同）`, shipWhere + ' · maxStructure', focus);
+      }
+    });
+  }
+  if (!(data.ships || []).length && !(data.fighters || []).length) add('warn', '当前数据中没有任何舰船或战机', '根节点', null);
+  issues.sort((a, b) => (a.sev === b.sev ? 0 : a.sev === 'error' ? -1 : 1));
+  return issues;
+}
+function updateValidationUI() {
+  const chip = $('#validateChip');
+  if (!chip) return;
+  if (!state.loaded) {
+    state.issues = [];
+    chip.className = 'chip';
+    chip.textContent = '未载入数据';
+    if ($('#drawer').classList.contains('open')) renderDrawerBody();
+    return;
+  }
+  state.issues = validateData();
+  const errors = state.issues.filter(i => i.sev === 'error').length;
+  const warnings = state.issues.filter(i => i.sev === 'warn').length;
+  chip.className = 'chip' + (errors ? ' err' : warnings ? ' warn' : ' ok');
+  chip.textContent = errors ? `✗ ${errors} 错误${warnings ? ' · ' + warnings + ' 警告' : ''}` : warnings ? `! ${warnings} 警告` : '✓ 校验通过';
+  if ($('#drawer').classList.contains('open')) renderDrawerBody();
+}
+function scheduleValidation() {
+  clearTimeout(scheduleValidation._timer);
+  scheduleValidation._timer = setTimeout(updateValidationUI, 250);
+}
+function renderDrawerBody() {
+  const body = $('#drawerBody');
+  if (!state.issues.length) {
+    body.innerHTML = `<div class="issue-clear">✓ 没有发现任何问题<br><span class="hint">数据可以放心保存并交给 C++ 程序使用。</span></div>`;
+    return;
+  }
+  body.innerHTML = state.issues.map((issue, i) => `<button type="button" class="issue ${issue.sev}" data-focus-issue="${i}">
+    <span class="mark">${issue.sev === 'error' ? '✗' : '!'}</span>
+    <span>${esc(issue.msg)}<span class="where">${esc(issue.where || '')}</span></span>
+  </button>`).join('');
+}
+function openDrawer() {
+  renderDrawerBody();
+  $('#drawer').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden', 'false');
+  $('#scrim').classList.add('show');
+}
+function closePanels() {
+  $('#drawer').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden', 'true');
+  $('#sidebar').classList.remove('open');
+  $('#scrim').classList.remove('show');
+}
+function focusIssue(issue) {
+  if (!issue || !issue.focus) return;
+  const f = issue.focus;
+  if (state.tab !== 'edit') { state.tab = 'edit'; state.jsonDirtyFlag = false; }
+  const list = currentList(f.group);
+  if (!list[f.index]) return;
+  state.selected = { group: f.group, index: f.index };
+  for (const key of state.collapsed) {
+    if (key.startsWith('s-') && f.si === undefined) { /* keep */ }
+  }
+  if (f.si !== undefined) {
+    state.collapsed.delete(`s-${f.si}`);
+    if (f.ui !== undefined) state.collapsed.delete(`u-${f.si}-${f.ui}`);
+  }
+  closePanels();
+  renderAll();
+  setTimeout(() => {
+    let target = null;
+    if (f.si !== undefined) {
+      const sysEl = $$('[data-system-index]')[f.si];
+      if (sysEl && f.ui !== undefined) {
+        const unitEls = $$('.unit-card', sysEl);
+        target = unitEls[f.ui] || sysEl;
+      } else target = sysEl;
+    }
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 40);
+}
+
+/* ============================================================
+ * 7. JSON 源码视图
+ * ============================================================ */
+function renderJsonView(host) {
+  if (!state.jsonDirtyFlag) state.jsonDraft = serializeData();
+  host.innerHTML = `<div class="content-inner json-wrap">
+    <div class="json-bar">
+      <span class="status ${state.jsonDirtyFlag ? 'bad' : ''}" id="jsonStatus">${state.jsonDirtyFlag ? '源码已修改但尚未应用 — 点击“应用到可视化编辑”生效' : '当前显示可视化数据的实时序列化结果（2 空格缩进）'}</span>
+      <button type="button" class="btn small" data-action="refresh-json">↻ 从当前数据刷新</button>
+      <button type="button" class="btn small primary" data-action="apply-json">✓ 应用到可视化编辑</button>
+      <button type="button" class="btn small" data-action="copy-json">复制</button>
+      <button type="button" class="btn small" data-action="download-json">下载 JSON</button>
+    </div>
+    <textarea id="jsonEditor" spellcheck="false" aria-label="JSON 源码">${esc(state.jsonDraft)}</textarea>
+    <div class="hint" style="margin-top:8px;">可直接在源码中批量修改；应用时会校验 JSON 语法并规范化字段。应用后按 Ctrl+S 保存到文件。</div>
+  </div>`;
+}
+function onJsonInput(el) {
+  state.jsonDraft = el.value;
+  state.jsonDirtyFlag = true;
+  const status = $('#jsonStatus');
+  if (status) {
+    status.className = 'status bad';
+    status.textContent = '源码已修改但尚未应用 — 点击“应用到可视化编辑”生效';
+  }
+}
+function tryApplyJson(showToast = true) {
+  const editor = $('#jsonEditor');
+  if (editor) state.jsonDraft = editor.value;
+  let parsed;
+  try {
+    parsed = JSON.parse(state.jsonDraft);
+  } catch (err) {
+    setJsonStatus('JSON 语法错误：' + err.message, 'bad');
+    if (showToast) toast('JSON 语法错误：' + err.message, 'error');
+    return false;
+  }
+  if (!parsed || (typeof parsed !== 'object')) {
+    setJsonStatus('JSON 根节点必须是对象或数组', 'bad');
+    if (showToast) toast('JSON 根节点必须是对象或数组', 'error');
+    return false;
+  }
+  const looksLikeData = Array.isArray(parsed) || Array.isArray(parsed.ships) || Array.isArray(parsed.fighters) || parsed.name !== undefined || parsed.systems !== undefined || parsed.kind === 'ship' || parsed.kind === 'fighter';
+  if (!looksLikeData) {
+    setJsonStatus('未识别出 ships / fighters 或舰船对象', 'bad');
+    if (showToast) toast('不是 RebuildBeta 数据格式：缺少 ships / fighters', 'error');
+    return false;
+  }
+  const normalized = normalizeData(parsed);
+  state.data = normalized;
+  state.loaded = true;
+  state.jsonDirtyFlag = false;
+  state.jsonDraft = serializeData();
+  state.collapsed.clear();
+  const list = selectedList();
+  if (state.selected && (!list || !list[state.selected.index])) state.selected = null;
+  syncDirty(); updateDirtyUI();
+  pushHistorySnapshot();
+  scheduleDraft();
+  renderAll();
+  if (showToast) toast(`JSON 已应用：${state.data.ships.length} 艘舰船，${state.data.fighters.length} 架战机`);
+  return true;
+}
+function setJsonStatus(text, cls) {
+  const status = $('#jsonStatus');
+  if (!status) return;
+  status.className = 'status' + (cls ? ' ' + cls : '');
+  status.textContent = text;
+}
+function switchTab(tab) {
+  if (tab === state.tab) return;
+  if (state.tab === 'json' && state.jsonDirtyFlag) {
+    if (!tryApplyJson(false)) { toast('JSON 源码有错误，无法应用；请修正或点击“从当前数据刷新”', 'error'); return; }
+  }
+  state.tab = tab;
+  if (tab === 'json') { state.jsonDirtyFlag = false; state.jsonDraft = serializeData(); }
+  renderAll();
+}
+
+/* ============================================================
+ * 8. 脏状态、草稿与文件读写
+ * ============================================================ */
+function syncDirty() {
+  state.dirty = !!(state.loaded && JSON.stringify(state.data) !== state.savedJson);
+  return state.dirty;
+}
+function updateDirtyUI() {
+  syncDirty();
+  const fs = $('#fileState'), ft = $('#fileStateText');
+  if (!fs || !ft) return;
+  fs.className = 'file-state' + (state.dirty ? ' dirty' : '');
+  ft.textContent = !state.loaded ? '等待打开 rebuildbeta_data.json' : (state.dirty ? '有未保存的修改' : '已与数据同步');
+  const loaded = !!state.loaded;
+  ['#saveSideBtn', '#saveTopBtn', '#saveAsBtn'].forEach(sel => { const b = $(sel); if (b) b.disabled = !loaded; });
+}
+function draftExists() {
+  try { return !!localStorage.getItem(DRAFT_KEY); } catch (e) { return false; }
+}
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    return d && d.data && typeof d.data === 'object' ? d : null;
+  } catch (e) { return null; }
+}
+function writeDraftNow() {
+  if (!state.loaded) return;
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, savedAt: Date.now(), fileName: state.fileName, savedJson: state.savedJson, data: state.data }));
+    const row = $('#draftRow'); if (row) row.style.display = '';
+  } catch (e) { /* localStorage 不可用或空间不足时忽略 */ }
+}
+function scheduleDraft() {
+  if (!state.loaded) return;
+  clearTimeout(state.draftTimer);
+  state.draftTimer = setTimeout(() => { state.draftTimer = null; writeDraftNow(); }, 500);
+}
+function clearDraft() {
+  clearTimeout(state.draftTimer); state.draftTimer = null;
+  try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  const row = $('#draftRow'); if (row) row.style.display = 'none';
+  if (!state.loaded) renderAll();
+  toast('本地草稿已清除');
+}
+function restoreDraft(silent = false) {
+  const d = loadDraft();
+  if (!d) return false;
+  let data;
+  try { data = normalizeData(d.data); } catch (e) { return false; }
+  state.data = data; state.loaded = true; state.selected = null;
+  state.fileName = d.fileName || FILE_DEFAULT; state.fileHandle = null;
+  state.savedJson = typeof d.savedJson === 'string' ? d.savedJson : JSON.stringify(state.data);
+  state.jsonDirtyFlag = false; state.jsonDraft = ''; state.collapsed.clear();
+  state.tab = 'edit';
+  state.dirty = JSON.stringify(state.data) !== state.savedJson;
+  resetHistory(); selectFirstAvailable(); renderAll();
+  if (!silent) toast(`已恢复上次草稿：${state.fileName}`);
+  return true;
+}
+function downloadJson(filename, text) {
+  const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename || FILE_DEFAULT;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function writeToHandle(handle, text) {
+  if (handle.queryPermission) {
+    let perm = await handle.queryPermission({ mode: 'readwrite' });
+    if (perm !== 'granted' && handle.requestPermission) perm = await handle.requestPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') throw new Error('没有写入权限');
+  }
+  const writable = await handle.createWritable();
+  try {
+    await writable.write(text);
+    await writable.close();
+  } catch (err) {
+    try { await writable.abort(); } catch (e) { /* ignore */ }
+    throw err;
+  }
+}
+async function saveFile(saveAs = false) {
+  if (!state.loaded) return;
+  if (state.tab === 'json' && state.jsonDirtyFlag) {
+    if (!tryApplyJson(false)) { toast('JSON 源码存在错误，无法保存；请先修正或刷新源码', 'error'); return; }
+  }
+  const text = serializeData();
+  const errors = validateData().filter(i => i.sev === 'error').length;
+  let saved = false;
+  if (!saveAs && state.fileHandle) {
+    try {
+      await writeToHandle(state.fileHandle, text);
+      state.fileName = state.fileHandle.name || state.fileName;
+      saved = true;
+    } catch (err) {
+      toast('直接写回原文件失败，改为另存为：' + (err.message || err), 'warn');
+    }
+  }
+  if (!saved && typeof window.showSaveFilePicker === 'function') {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: state.fileName || FILE_DEFAULT,
+        types: [{ description: 'JSON 数据', accept: { 'application/json': ['.json'] } }]
+      });
+      await writeToHandle(handle, text);
+      state.fileHandle = handle;
+      state.fileName = handle.name || state.fileName;
+      saved = true;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (!saved) {
+    downloadJson(state.fileName || FILE_DEFAULT, text);
+    state.savedJson = JSON.stringify(state.data);
+    state.dirty = false;
+    updateDirtyUI(); renderSidebar(); writeDraftNow();
+    toast(errors ? `已导出 ${state.fileName}，但仍有 ${errors} 个校验错误，请注意` : `已导出 ${state.fileName} 到浏览器下载目录`, errors ? 'warn' : '');
+    return;
+  }
+  state.savedJson = JSON.stringify(state.data);
+  state.dirty = false;
+  updateDirtyUI(); renderSidebar(); writeDraftNow();
+  if (errors) toast(`已保存到 ${state.fileName}，但仍存在 ${errors} 个校验错误`, 'warn');
+  else toast(`已保存到 ${state.fileName}`);
+}
+function loadJsonText(text, name, handle, silent = false) {
+  let parsed;
+  try { parsed = JSON.parse(text); }
+  catch (err) { toast('JSON 解析失败：' + err.message, 'error'); return false; }
+  const looksLikeData = Array.isArray(parsed) || (parsed && typeof parsed === 'object' && (
+    Array.isArray(parsed.ships) || Array.isArray(parsed.fighters) ||
+    parsed.name !== undefined || parsed.systems !== undefined || parsed.kind === 'ship' || parsed.kind === 'fighter'
+  ));
+  if (!looksLikeData) { toast('文件不是 RebuildBeta 数据格式（缺少 ships / fighters）', 'error'); return false; }
+  state.data = normalizeData(parsed);
+  state.loaded = true; state.selected = null;
+  state.fileName = name || FILE_DEFAULT;
+  state.fileHandle = handle || null;
+  state.savedJson = JSON.stringify(state.data);
+  state.dirty = false;
+  state.jsonDirtyFlag = false; state.jsonDraft = '';
+  state.collapsed.clear();
+  state.tab = 'edit';
+  resetHistory(); selectFirstAvailable(); renderAll(); writeDraftNow();
+  if (!silent) toast(`已载入 ${state.fileName}：${state.data.ships.length} 艘舰船，${state.data.fighters.length} 架战机`);
+  return true;
+}
+async function readDroppedFile(file) {
+  if (!file) return;
+  if (!/\.json$/i.test(file.name) && file.type && !/json/i.test(file.type)) { toast('请拖入 .json 文件', 'warn'); return; }
+  try { const text = await file.text(); loadJsonText(text, file.name, null); }
+  catch (err) { toast('读取文件失败：' + (err.message || err), 'error'); }
+}
+async function openFilePicker() {
+  if (typeof window.showOpenFilePicker === 'function') {
+    try {
+      const handles = await window.showOpenFilePicker({
+        multiple: false,
+        types: [{ description: 'JSON 数据', accept: { 'application/json': ['.json'] } }]
+      });
+      const handle = handles && handles[0];
+      if (!handle) return;
+      const file = await handle.getFile();
+      const text = await file.text();
+      loadJsonText(text, file.name, handle);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      /* 某些环境禁止 file:// 使用文件系统 API，退回 <input type=file> */
+    }
+  }
+  const input = $('#fileInput');
+  if (input) { input.value = ''; input.click(); }
+}
+async function newEmptyData() {
+  if (state.loaded && state.dirty) {
+    const ok = await askConfirm('新建空白数据', '当前有未保存的修改，确定放弃并新建空白数据吗？', '放弃并新建');
+    if (!ok) return;
+  }
+  state.data = normalizeData({});
+  state.loaded = true; state.selected = null;
+  state.fileName = FILE_DEFAULT; state.fileHandle = null;
+  state.savedJson = JSON.stringify(state.data);
+  state.dirty = false; state.jsonDirtyFlag = false; state.jsonDraft = ''; state.collapsed.clear();
+  state.tab = 'edit';
+  resetHistory(); renderAll(); writeDraftNow();
+  toast('已新建空白数据，可在左侧添加舰船或战机');
+}
+function copyJsonText() {
+  const text = state.jsonDraft || serializeData();
+  const done = () => toast('JSON 已复制到剪贴板');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) { toast('复制失败，请手动复制', 'warn'); }
+  ta.remove();
+}
+
+/* ============================================================
+ * 9. 字段绑定与即时刷新
+ * ============================================================ */
+function refreshLive() {
+  if (!state.loaded || state.tab !== 'edit') return;
+  const ship = selectedItem();
+  if (!ship) return;
+  const stats = $('#shipStats');
+  if (stats) stats.innerHTML = renderStatsHtml(ship);
+  $$('.derived[data-wsi]').forEach(el => {
+    const si = Number(el.dataset.wsi), ui = Number(el.dataset.wui);
+    const sys = ship.systems[si]; const u = sys && sys.units[ui];
+    if (u && u.kind === 'Weapon') el.innerHTML = renderWeaponDerived(u, ship);
+  });
+  renderSidebar();
+  renderTopbar();
+}
+function applyBoundInput(el, finalize) {
+  const path = el.dataset.bind;
+  if (!path) return;
+  const type = el.dataset.type || 'string';
+  const old = getPath(state.data, path);
+  let value;
+  if (type === 'bool') value = !!el.checked;
+  else if (type === 'int' || type === 'number') {
+    const raw = String(el.value).trim();
+    if (raw === '') { if (finalize) el.value = String(old ?? 0); return; }
+    let n = Number(raw);
+    if (!Number.isFinite(n)) { if (finalize) el.value = String(old ?? 0); return; }
+    if (type === 'int' && finalize) { n = Math.trunc(n); el.value = String(n); }
+    value = n;
+  } else value = el.value;
+  if (old === value) return;
+  setPath(state.data, path, value);
+  syncDirty(); updateDirtyUI(); scheduleDraft();
+  if (el.dataset.change === 'system-kind') {
+    convertSystem(Number(el.dataset.si), value);
+    pushHistorySnapshot();
+    scheduleValidation();
+    rerenderKeepingScroll();
+    return;
+  }
+  scheduleHistory();
+  if (type === 'bool' || el.tagName === 'SELECT') {
+    const c = $('#content'); const top = c ? c.scrollTop : 0;
+    renderAll();
+    if (c) c.scrollTop = top;
+  } else {
+    refreshLive();
+    scheduleValidation();
+  }
+}
+function addItem(group) {
+  const isFighter = group === 'fighters';
+  const list = state.data[group];
+  const name = uniqueName(isFighter ? '新战机' : '新舰船', list.map(x => x.name));
+  list.push(defaultShipObject(isFighter, name));
+  state.loaded = true; state.selected = { group, index: list.length - 1 }; state.tab = 'edit';
+  afterStructuralChange(isFighter ? '已新建战机' : '已新建舰船');
+}
+async function handleAction(action, ds, el) {
+  const ship = selectedItem();
+  const base = selectedPath();
+  const group = state.selected && state.selected.group;
+  const list = selectedList();
+  const idx = state.selected && state.selected.index;
+  switch (action) {
+    case 'open-file': openFilePicker(); break;
+    case 'new-data': newEmptyData(); break;
+    case 'restore-draft': restoreDraft(); break;
+    case 'add-ship': addItem('ships'); break;
+    case 'add-fighter': addItem('fighters'); break;
+    case 'duplicate-ship': {
+      if (!ship) break;
+      const copy = clone(ship);
+      copy.name = uniqueName((ship.name || '未命名') + ' 副本', list.map(x => x.name));
+      list.splice(idx + 1, 0, copy);
+      state.selected.index = idx + 1;
+      afterStructuralChange('已复制当前条目');
+      break;
+    }
+    case 'delete-ship': {
+      if (!ship) break;
+      const label = group === 'fighters' ? '战机' : '舰船';
+      if (await askConfirm(`删除${label}`, `确定删除「${ship.name || '未命名'}」吗？此操作可以撤销，但保存后不可恢复。`, '删除')) {
+        list.splice(idx, 1);
+        if (list.length) state.selected.index = Math.min(idx, list.length - 1);
+        else selectFirstAvailable();
+        afterStructuralChange(`已删除${label}`);
+      }
+      break;
+    }
+    case 'move-ship': {
+      if (!ship) break;
+      const dir = Number(ds.dir);
+      const ni = idx + dir;
+      if (ni < 0 || ni >= list.length) break;
+      [list[idx], list[ni]] = [list[ni], list[idx]];
+      state.selected.index = ni;
+      afterStructuralChange();
+      break;
+    }
+    case 'add-system': {
+      if (!ship) break;
+      ship.systems.push(blankSystem(ds.kind));
+      afterStructuralChange(`已添加${SYSTEM_KIND_LABEL[ds.kind] || ds.kind}系统`);
+      setTimeout(() => { const cards = $$('.system-card'); if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 40);
+      break;
+    }
+    case 'toggle-system': {
+      const ck = ds.ck;
+      if (state.collapsed.has(ck)) state.collapsed.delete(ck); else state.collapsed.add(ck);
+      rerenderKeepingScroll();
+      break;
+    }
+    case 'duplicate-system': {
+      if (!ship) break;
+      const si = Number(ds.si);
+      const copy = clone(ship.systems[si]);
+      copy.name = (copy.name || '系统') + ' 副本';
+      ship.systems.splice(si + 1, 0, copy);
+      afterStructuralChange('已复制系统');
+      break;
+    }
+    case 'delete-system': {
+      if (!ship) break;
+      const si = Number(ds.si);
+      if (await askConfirm('删除系统', `确定删除系统「${ship.systems[si].name || ''}」及其 ${ship.systems[si].units.length} 个单元吗？`, '删除')) {
+        ship.systems.splice(si, 1);
+        state.collapsed.clear();
+        afterStructuralChange('已删除系统');
+      }
+      break;
+    }
+    case 'move-system': {
+      if (!ship) break;
+      const si = Number(ds.si), ni = si + Number(ds.dir);
+      if (ni < 0 || ni >= ship.systems.length) break;
+      [ship.systems[si], ship.systems[ni]] = [ship.systems[ni], ship.systems[si]];
+      state.collapsed.clear();
+      afterStructuralChange();
+      break;
+    }
+    case 'add-unit': {
+      if (!ship) break;
+      const si = Number(ds.si);
+      const sys = ship.systems[si]; if (!sys) break;
+      sys.units.push(blankUnit(ds.kind, sys));
+      state.collapsed.delete(`s-${si}`);
+      state.collapsed.delete(`u-${si}-${sys.units.length - 1}`);
+      afterStructuralChange(`已添加${unitKindLabel({ kind: ds.kind })}单元`);
+      setTimeout(() => { const cards = $$('.unit-card', $$('.system-card')[si]); if (cards.length) cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 40);
+      break;
+    }
+    case 'toggle-unit': {
+      const ck = ds.ck;
+      if (state.collapsed.has(ck)) state.collapsed.delete(ck); else state.collapsed.add(ck);
+      rerenderKeepingScroll();
+      break;
+    }
+    case 'duplicate-unit': {
+      if (!ship) break;
+      const si = Number(ds.si), ui = Number(ds.ui);
+      const sys = ship.systems[si]; if (!sys || !sys.units[ui]) break;
+      sys.units.splice(ui + 1, 0, clone(sys.units[ui]));
+      afterStructuralChange('已复制单元');
+      break;
+    }
+    case 'delete-unit': {
+      if (!ship) break;
+      const si = Number(ds.si), ui = Number(ds.ui);
+      const sys = ship.systems[si]; if (!sys || !sys.units[ui]) break;
+      if (await askConfirm('删除单元', `确定删除「${sys.units[ui].name || unitKindLabel(sys.units[ui])}」吗？`, '删除')) {
+        sys.units.splice(ui, 1);
+        state.collapsed.clear();
+        afterStructuralChange('已删除单元');
+      }
+      break;
+    }
+    case 'move-unit': {
+      if (!ship) break;
+      const si = Number(ds.si), ui = Number(ds.ui), ni = ui + Number(ds.dir);
+      const sys = ship.systems[si]; if (!sys || ni < 0 || ni >= sys.units.length) break;
+      [sys.units[ui], sys.units[ni]] = [sys.units[ni], sys.units[ui]];
+      state.collapsed.clear();
+      afterStructuralChange();
+      break;
+    }
+    case 'add-tier': {
+      const seq = seqByPath(ds.seq); seq.push([]);
+      pushHistorySnapshot(); scheduleDraft(); syncDirty(); updateDirtyUI(); scheduleValidation();
+      const ti = seq.length - 1;
+      rerenderKeepingScroll(() => {
+        const inputs = $$('[data-token-input]').filter(i => i.dataset.seq === ds.seq && Number(i.dataset.ti) === ti);
+        if (inputs[0]) inputs[0].focus();
+      });
+      break;
+    }
+    case 'remove-tier': {
+      const seq = seqByPath(ds.seq); seq.splice(Number(ds.ti), 1);
+      pushHistorySnapshot(); scheduleDraft(); syncDirty(); updateDirtyUI(); scheduleValidation(); rerenderKeepingScroll();
+      break;
+    }
+    case 'remove-token': {
+      const seq = seqByPath(ds.seq); const tier = seq[Number(ds.ti)];
+      if (Array.isArray(tier)) tier.splice(Number(ds.token), 1);
+      pushHistorySnapshot(); scheduleDraft(); syncDirty(); updateDirtyUI(); scheduleValidation(); rerenderKeepingScroll();
+      break;
+    }
+    case 'apply-preset': {
+      const preset = TARGET_PRESETS[Number(ds.preset)]; if (!preset) break;
+      setPath(state.data, ds.seq, clone(preset.seq));
+      pushHistorySnapshot(); scheduleDraft(); syncDirty(); updateDirtyUI(); scheduleValidation(); rerenderKeepingScroll();
+      toast(`已应用索敌预设：${preset.label}`);
+      break;
+    }
+    case 'clear-seq': {
+      setPath(state.data, ds.seq, []);
+      pushHistorySnapshot(); scheduleDraft(); syncDirty(); updateDirtyUI(); scheduleValidation(); rerenderKeepingScroll();
+      break;
+    }
+    case 'refresh-json': {
+      state.jsonDirtyFlag = false; state.jsonDraft = serializeData();
+      renderContent();
+      toast('已从当前可视化数据刷新源码');
+      break;
+    }
+    case 'apply-json': tryApplyJson(); break;
+    case 'copy-json': copyJsonText(); break;
+    case 'download-json': {
+      downloadJson(state.fileName || FILE_DEFAULT, state.jsonDraft || serializeData());
+      toast('已开始下载 JSON');
+      break;
+    }
+    default: break;
+  }
+}
+
+/* ============================================================
+ * 10. 事件绑定与启动
+ * ============================================================ */
+function initTargetDatalist() {
+  const values = ['导弹', '鱼雷', ...SHIP_TARGETS, ...TARGET_CATEGORIES];
+  const dl = document.createElement('datalist');
+  dl.id = 'targetList';
+  dl.innerHTML = values.map(v => `<option value="${esc(v)}"></option>`).join('');
+  document.body.appendChild(dl);
+}
+function bindEvents() {
+  document.addEventListener('click', e => {
+    const focusEl = e.target.closest('[data-focus-issue]');
+    if (focusEl) { focusIssue(state.issues[Number(focusEl.dataset.focusIssue)]); return; }
+    const selectEl = e.target.closest('[data-select-group]');
+    if (selectEl) {
+      selectItem(selectEl.dataset.selectGroup, Number(selectEl.dataset.selectIndex));
+      $('#sidebar').classList.remove('open');
+      if (!$('#drawer').classList.contains('open')) $('#scrim').classList.remove('show');
+      return;
+    }
+    const actionEl = e.target.closest('[data-action]');
+    if (actionEl) { e.preventDefault(); handleAction(actionEl.dataset.action, actionEl.dataset, actionEl); return; }
+    const tabEl = e.target.closest('.tab[data-tab]');
+    if (tabEl) { switchTab(tabEl.dataset.tab); return; }
+  });
+
+  const content = $('#content');
+  content.addEventListener('input', e => {
+    const el = e.target;
+    if (el.id === 'jsonEditor') { onJsonInput(el); return; }
+    if (el.matches('[data-bind]')) applyBoundInput(el, false);
+  });
+  content.addEventListener('change', e => {
+    const el = e.target;
+    if (el.id === 'jsonEditor') return;
+    if (el.matches('[data-bind]') && (el.tagName === 'SELECT' || el.dataset.type === 'bool' || el.dataset.change)) applyBoundInput(el, false);
+    if (el.matches('[data-token-input]')) commitTokenInput(el);
+  });
+  content.addEventListener('focusout', e => {
+    const el = e.target;
+    if (el.matches && el.matches('[data-bind]') && (el.dataset.type === 'int' || el.dataset.type === 'number')) applyBoundInput(el, true);
+  });
+  content.addEventListener('keydown', e => {
+    const el = e.target;
+    if (el.matches && el.matches('[data-token-input]')) {
+      if (e.key === 'Enter') { e.preventDefault(); commitTokenInput(el); }
+      else if (e.key === 'Backspace' && el.value === '') {
+        const seqPath = el.dataset.seq, ti = Number(el.dataset.ti);
+        const seq = seqByPath(seqPath); const tier = seq[ti];
+        if (Array.isArray(tier) && tier.length) {
+          e.preventDefault(); tier.pop();
+          pushHistorySnapshot(); scheduleDraft(); syncDirty(); updateDirtyUI(); scheduleValidation();
+          rerenderKeepingScroll(() => { const inputs = $$('[data-token-input]').filter(i => i.dataset.seq === seqPath && Number(i.dataset.ti) === ti); if (inputs[0]) inputs[0].focus(); });
+        }
+      }
+    }
+  });
+
+  $('#searchInput').addEventListener('input', e => { state.search = e.target.value || ''; renderSidebar(); });
+  $('#menuBtn').addEventListener('click', () => { $('#sidebar').classList.add('open'); $('#scrim').classList.add('show'); });
+  $('#scrim').addEventListener('click', closePanels);
+  $('#drawerClose').addEventListener('click', closePanels);
+  $('#validateChip').addEventListener('click', () => { if ($('#drawer').classList.contains('open')) closePanels(); else openDrawer(); });
+  $('#openBtn').addEventListener('click', openFilePicker);
+  $('#saveSideBtn').addEventListener('click', () => saveFile(false));
+  $('#saveTopBtn').addEventListener('click', () => saveFile(false));
+  $('#saveAsBtn').addEventListener('click', () => saveFile(true));
+  $('#newBtn').addEventListener('click', newEmptyData);
+  $('#addShipBtn').addEventListener('click', () => addItem('ships'));
+  $('#addFighterBtn').addEventListener('click', () => addItem('fighters'));
+  $('#undoBtn').addEventListener('click', undo);
+  $('#redoBtn').addEventListener('click', redo);
+  $('#clearDraftBtn').addEventListener('click', clearDraft);
+  $('#fileInput').addEventListener('change', async e => {
+    const file = e.target.files && e.target.files[0];
+    if (file) await readDroppedFile(file);
+    e.target.value = '';
+  });
+
+  let dragDepth = 0;
+  const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+  window.addEventListener('dragenter', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragDepth++; $('#dropOverlay').classList.add('show');
+  });
+  window.addEventListener('dragover', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', e => {
+    if (!hasFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) $('#dropOverlay').classList.remove('show');
+  });
+  window.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); dragDepth = 0; $('#dropOverlay').classList.remove('show');
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) readDroppedFile(file);
+  });
+
+  const isEditable = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+  document.addEventListener('keydown', e => {
+    const mod = e.ctrlKey || e.metaKey;
+    const key = (e.key || '').toLowerCase();
+    if (mod && key === 's') { e.preventDefault(); saveFile(false); return; }
+    if (mod && !e.shiftKey && key === 'z' && !isEditable(e.target)) { e.preventDefault(); undo(); return; }
+    if (mod && (key === 'y' || (e.shiftKey && key === 'z')) && !isEditable(e.target)) { e.preventDefault(); redo(); return; }
+    if (e.key === 'Escape') closePanels();
+  });
+
+  window.addEventListener('beforeunload', e => {
+    if (state.loaded && state.dirty) { e.preventDefault(); e.returnValue = ''; }
+  });
+  window.addEventListener('pagehide', () => { if (state.loaded) writeDraftNow(); });
+}
+async function init() {
+  state.loaded = false;
+  initTargetDatalist();
+  bindEvents();
+  resetHistory();
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    try {
+      const res = await fetch(FILE_DEFAULT, { cache: 'no-store' });
+      if (res.ok) {
+        const text = await res.text();
+        if (loadJsonText(text, FILE_DEFAULT, null)) return;
+      }
+    } catch (e) { /* 忽略，继续尝试草稿 */ }
+  }
+  if (restoreDraft(true)) {
+    toast(`已恢复上次编辑草稿：${state.fileName}`);
+    return;
+  }
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>

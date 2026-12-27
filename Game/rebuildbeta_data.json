@@ -1,0 +1,1652 @@
+{
+  "version": 1,
+  "ships": [
+    {
+      "kind": "ship",
+      "name": "万户级 A 型",
+      "type": 2,
+      "model": 0,
+      "commandValue": 4,
+      "positionX": 0,
+      "positionY": 0,
+      "radarShielding": 0,
+      "stealthAbility": 0,
+      "attackTimeReduction": 0,
+      "maxStructure": 2000,
+      "currentStructure": 2000,
+      "systems": [
+        {
+          "kind": "Armor",
+          "groupName": "",
+          "name": "通用复合材料装甲",
+          "systemNumber": 3,
+          "shipStructure": 2000,
+          "kineticResistance": 12,
+          "thermalResistance": 0,
+          "opticalResistance": 0,
+          "units": []
+        },
+        {
+          "kind": "Perception",
+          "groupName": "",
+          "name": "雷达系统",
+          "systemNumber": 2,
+          "torpedoMissileHitReduction": 0,
+          "laserHitReduction": 0,
+          "railgunIonHitReduction": 0,
+          "units": [
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "空间联合雷达",
+              "radarType": 2,
+              "anchorAbility": 6,
+              "anchorDistance": 600000
+            },
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "快速红外雷达",
+              "radarType": 2,
+              "anchorAbility": 8,
+              "anchorDistance": 5000
+            }
+          ]
+        },
+        {
+          "kind": "Power",
+          "groupName": "",
+          "name": "常规推进系统",
+          "systemNumber": 4,
+          "shipSpeed": 1500,
+          "units": []
+        },
+        {
+          "kind": "Command",
+          "groupName": "",
+          "name": "舰队指挥系统",
+          "systemNumber": 6,
+          "circularFormation": false,
+          "denseFormation": false,
+          "spacingReduction": 0,
+          "formationType": 0,
+          "defaultSpacing": 0,
+          "formationText": "",
+          "units": []
+        },
+        {
+          "kind": "Storage",
+          "groupName": "",
+          "name": "统一仓储值（非系统槽位）",
+          "systemNumber": 0,
+          "storageCapacity": 4200,
+          "currentStorage": 4200,
+          "units": []
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "武器系统",
+          "systemNumber": 0,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "双联常规导弹发射架",
+              "count": 2,
+              "ammo": {
+                "ammoType": 0,
+                "thermalDamage": 84,
+                "kineticDamage": 160,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 15
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 84,
+                "kineticDamage": 160,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 15,
+                "name": "东风-76T",
+                "type": 2,
+                "structureValue": 0.8,
+                "stealthAbility": 0,
+                "radarShielding": 0.4,
+                "cruiseSpeed": 500
+              },
+              "cooldownTime": 4,
+              "attackTime": 12,
+              "reloadTime": 18,
+              "chargeTime": 0,
+              "lockTime": 8,
+              "ammoPerAttack": 2,
+              "range": 600000,
+              "antiAir": false,
+              "targetSequence": [
+                [
+                  "驱逐舰",
+                  "护卫舰",
+                  "巡洋舰"
+                ],
+                [
+                  "航空母舰"
+                ],
+                [
+                  "战列巡洋舰",
+                  "战列舰"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "防空系统",
+          "systemNumber": 1,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "天佑激光防空系统",
+              "count": 1,
+              "ammo": {
+                "ammoType": 3,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 0.25,
+              "attackTime": 0.15,
+              "reloadTime": 0,
+              "chargeTime": 0,
+              "lockTime": 0.25,
+              "ammoPerAttack": 1,
+              "range": 7500,
+              "antiAir": true,
+              "targetSequence": [
+                [
+                  "导弹",
+                  "鱼雷"
+                ],
+                [
+                  "战机",
+                  "护航艇",
+                  "无人机"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "ship",
+      "name": "万户级 B 型",
+      "type": 2,
+      "model": 1,
+      "commandValue": 4,
+      "positionX": 0,
+      "positionY": 0,
+      "radarShielding": 0,
+      "stealthAbility": 0,
+      "attackTimeReduction": 0,
+      "maxStructure": 6150,
+      "currentStructure": 6150,
+      "systems": [
+        {
+          "kind": "Armor",
+          "groupName": "",
+          "name": "“天垒”特种装甲",
+          "systemNumber": 3,
+          "shipStructure": 6150,
+          "kineticResistance": 25,
+          "thermalResistance": 0.15,
+          "opticalResistance": 0.015,
+          "units": []
+        },
+        {
+          "kind": "Perception",
+          "groupName": "",
+          "name": "雷达系统",
+          "systemNumber": 2,
+          "torpedoMissileHitReduction": 0,
+          "laserHitReduction": 0,
+          "railgunIonHitReduction": 0,
+          "units": [
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "天眼 Q72-012 全域扫描雷达",
+              "radarType": 2,
+              "anchorAbility": 9,
+              "anchorDistance": 600000
+            },
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "天兆 Q72-001 红外雷达",
+              "radarType": 2,
+              "anchorAbility": 10,
+              "anchorDistance": 15000
+            }
+          ]
+        },
+        {
+          "kind": "Power",
+          "groupName": "",
+          "name": "特种推进系统",
+          "systemNumber": 4,
+          "shipSpeed": 3600,
+          "units": []
+        },
+        {
+          "kind": "Command",
+          "groupName": "",
+          "name": "舰队指挥系统",
+          "systemNumber": 6,
+          "circularFormation": true,
+          "denseFormation": false,
+          "spacingReduction": 0,
+          "formationType": 0,
+          "defaultSpacing": 0,
+          "formationText": "",
+          "units": []
+        },
+        {
+          "kind": "Storage",
+          "groupName": "",
+          "name": "统一仓储值（非系统槽位）",
+          "systemNumber": 0,
+          "storageCapacity": 4200,
+          "currentStorage": 4200,
+          "units": []
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "武器系统",
+          "systemNumber": 0,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "“司命”L150-1 实验型激光聚能炮",
+              "count": 2,
+              "ammo": {
+                "ammoType": 3,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 150,
+                "armorPiercingDamage": 0,
+                "storageValue": 2.1
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 0,
+              "attackTime": 0.5,
+              "reloadTime": 0,
+              "chargeTime": 0.5,
+              "lockTime": 0.5,
+              "ammoPerAttack": 1,
+              "range": 15000,
+              "antiAir": false,
+              "targetSequence": [
+                [
+                  "护卫舰",
+                  "驱逐舰",
+                  "巡洋舰"
+                ],
+                [
+                  "战列巡洋舰"
+                ],
+                [
+                  "航空母舰"
+                ],
+                [
+                  "战列舰"
+                ],
+                [
+                  "无人机",
+                  "护航艇",
+                  "战机"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "防空系统",
+          "systemNumber": 1,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "天佑 M005-2 拦截系统（防空脉冲炮）",
+              "count": 12,
+              "ammo": {
+                "ammoType": 3,
+                "thermalDamage": 0,
+                "kineticDamage": 5,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0.07142857142857142
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 2,
+              "attackTime": 0.5,
+              "reloadTime": 0,
+              "chargeTime": 0,
+              "lockTime": 0,
+              "ammoPerAttack": 1,
+              "range": 7500,
+              "antiAir": true,
+              "targetSequence": [
+                [
+                  "导弹",
+                  "鱼雷"
+                ],
+                [
+                  "战机",
+                  "护航艇",
+                  "无人机"
+                ],
+                [
+                  "护卫舰",
+                  "驱逐舰"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "ship",
+      "name": "FMS-127 级 A 型",
+      "type": 2,
+      "model": 0,
+      "commandValue": 6,
+      "positionX": 0,
+      "positionY": 0,
+      "radarShielding": 0,
+      "stealthAbility": 0,
+      "attackTimeReduction": 0,
+      "maxStructure": 4700,
+      "currentStructure": 4700,
+      "systems": [
+        {
+          "kind": "Armor",
+          "groupName": "",
+          "name": "N105 通用装甲系统",
+          "systemNumber": 3,
+          "shipStructure": 4700,
+          "kineticResistance": 0,
+          "thermalResistance": 0,
+          "opticalResistance": 0,
+          "units": []
+        },
+        {
+          "kind": "Perception",
+          "groupName": "",
+          "name": "雷达系统",
+          "systemNumber": 2,
+          "torpedoMissileHitReduction": 0,
+          "laserHitReduction": 0,
+          "railgunIonHitReduction": 0,
+          "units": [
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "EL301 小型空间雷达",
+              "radarType": 0,
+              "anchorAbility": 7,
+              "anchorDistance": 150000
+            }
+          ]
+        },
+        {
+          "kind": "Power",
+          "groupName": "",
+          "name": "EP-102 小型矢量列（矢量推进）",
+          "systemNumber": 4,
+          "shipSpeed": 2250,
+          "units": []
+        },
+        {
+          "kind": "Command",
+          "groupName": "",
+          "name": "舰队指挥系统",
+          "systemNumber": 6,
+          "circularFormation": false,
+          "denseFormation": false,
+          "spacingReduction": 0,
+          "formationType": 0,
+          "defaultSpacing": 0,
+          "formationText": "",
+          "units": []
+        },
+        {
+          "kind": "Storage",
+          "groupName": "",
+          "name": "仓储运输系统（按统一仓储口径取 5800）",
+          "systemNumber": 1,
+          "storageCapacity": 5800,
+          "currentStorage": 5800,
+          "units": []
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "武器系统",
+          "systemNumber": 0,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "双联装重型导弹发射巢",
+              "count": 2,
+              "ammo": {
+                "ammoType": 0,
+                "thermalDamage": 150,
+                "kineticDamage": 1050,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 50
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 150,
+                "kineticDamage": 1050,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 50,
+                "name": "LG-12",
+                "type": 0,
+                "structureValue": 4,
+                "stealthAbility": 4,
+                "radarShielding": 0.25,
+                "cruiseSpeed": 2500
+              },
+              "cooldownTime": 0,
+              "attackTime": 15,
+              "reloadTime": 12,
+              "chargeTime": 0,
+              "lockTime": 1,
+              "ammoPerAttack": 2,
+              "range": 120000,
+              "antiAir": false,
+              "targetSequence": [
+                [
+                  "航空母舰",
+                  "战列舰"
+                ],
+                [
+                  "战列巡洋舰",
+                  "巡洋舰"
+                ],
+                [
+                  "驱逐舰",
+                  "护卫舰"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "ship",
+      "name": "破阵级-突防导弹巡洋舰",
+      "type": 3,
+      "model": 0,
+      "commandValue": 16,
+      "positionX": 0,
+      "positionY": 0,
+      "radarShielding": 0,
+      "stealthAbility": 0,
+      "attackTimeReduction": 0,
+      "maxStructure": 52500,
+      "currentStructure": 52500,
+      "systems": [
+        {
+          "kind": "Armor",
+          "groupName": "",
+          "name": "“天垒”特种中型装甲",
+          "systemNumber": 2,
+          "shipStructure": 52500,
+          "kineticResistance": 250,
+          "thermalResistance": 0.25,
+          "opticalResistance": 0.085,
+          "units": []
+        },
+        {
+          "kind": "Perception",
+          "groupName": "",
+          "name": "EL730 综合态势感知系统",
+          "systemNumber": 3,
+          "torpedoMissileHitReduction": 0.12,
+          "laserHitReduction": 0.08,
+          "railgunIonHitReduction": 0.26,
+          "units": [
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "天眼 Q147 反舰雷达",
+              "radarType": 0,
+              "anchorAbility": 12,
+              "anchorDistance": 7600000
+            },
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "天兆 T102 防空雷达",
+              "radarType": 1,
+              "anchorAbility": 14,
+              "anchorDistance": 9750
+            }
+          ]
+        },
+        {
+          "kind": "Power",
+          "groupName": "",
+          "name": "待补（原文 D/E 略）",
+          "systemNumber": 4,
+          "shipSpeed": 0,
+          "units": []
+        },
+        {
+          "kind": "Command",
+          "groupName": "",
+          "name": "舰队指挥系统（圆形作战 / 密集布阵）",
+          "systemNumber": 6,
+          "circularFormation": true,
+          "denseFormation": true,
+          "spacingReduction": 0.25,
+          "formationType": 0,
+          "defaultSpacing": 0,
+          "formationText": "",
+          "units": []
+        },
+        {
+          "kind": "Storage",
+          "groupName": "",
+          "name": "统一仓储值（非系统槽位）",
+          "systemNumber": 0,
+          "storageCapacity": 22200,
+          "currentStorage": 22200,
+          "units": []
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "武器系统",
+          "systemNumber": 0,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "“夜叉”B 隐身导弹发射巢",
+              "count": 6,
+              "ammo": {
+                "ammoType": 0,
+                "thermalDamage": 850,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 50
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 850,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 50,
+                "name": "“夜叉”B 隐身导弹",
+                "type": 0,
+                "structureValue": 7,
+                "stealthAbility": 11,
+                "radarShielding": 0.75,
+                "cruiseSpeed": 6500
+              },
+              "cooldownTime": 1.5,
+              "attackTime": 3,
+              "reloadTime": 6,
+              "chargeTime": 0,
+              "lockTime": 1,
+              "ammoPerAttack": 1,
+              "range": 72000,
+              "antiAir": false,
+              "targetSequence": [
+                [
+                  "巡洋舰",
+                  "驱逐舰"
+                ],
+                [
+                  "护卫舰"
+                ],
+                [
+                  "航空母舰"
+                ],
+                [
+                  "战列巡洋舰",
+                  "战列舰"
+                ]
+              ]
+            },
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "“欺诈者”A 隐身导弹发射巢",
+              "count": 8,
+              "ammo": {
+                "ammoType": 0,
+                "thermalDamage": 15,
+                "kineticDamage": 225,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 5
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 5,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 5,
+                "name": "“欺诈者”A 隐身导弹",
+                "type": 3,
+                "structureValue": 1.6,
+                "stealthAbility": 0,
+                "radarShielding": 0.25,
+                "cruiseSpeed": 4500
+              },
+              "cooldownTime": 1.5,
+              "attackTime": 3,
+              "reloadTime": 6,
+              "chargeTime": 0,
+              "lockTime": 1,
+              "ammoPerAttack": 3,
+              "range": 72000,
+              "antiAir": false,
+              "targetSequence": [
+                [
+                  "巡洋舰",
+                  "驱逐舰"
+                ],
+                [
+                  "护卫舰"
+                ],
+                [
+                  "航空母舰"
+                ],
+                [
+                  "战列巡洋舰",
+                  "战列舰"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "防空系统",
+          "systemNumber": 1,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "“天佑”M002-4 拦截脉冲炮",
+              "count": 48,
+              "ammo": {
+                "ammoType": 3,
+                "thermalDamage": 0,
+                "kineticDamage": 2,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0.02857142857142857
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 0,
+              "attackTime": 0,
+              "reloadTime": 0,
+              "chargeTime": 0.5,
+              "lockTime": 0,
+              "ammoPerAttack": 1,
+              "range": 9950,
+              "antiAir": true,
+              "targetSequence": [
+                [
+                  "导弹",
+                  "鱼雷"
+                ],
+                [
+                  "战机",
+                  "护航艇",
+                  "无人机"
+                ]
+              ]
+            },
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "“天佑”M075-7 拦截脉冲炮",
+              "count": 12,
+              "ammo": {
+                "ammoType": 3,
+                "thermalDamage": 0,
+                "kineticDamage": 2,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0.02857142857142857
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 0,
+              "attackTime": 0,
+              "reloadTime": 0,
+              "chargeTime": 7,
+              "lockTime": 0,
+              "ammoPerAttack": 1,
+              "range": 12000,
+              "antiAir": true,
+              "targetSequence": [
+                [
+                  "战机",
+                  "护航艇",
+                  "无人机"
+                ],
+                [
+                  "驱逐舰",
+                  "护卫舰"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "ship",
+      "name": "破阵级-攻击导弹巡洋舰",
+      "type": 3,
+      "model": 1,
+      "commandValue": 16,
+      "positionX": 0,
+      "positionY": 0,
+      "radarShielding": 0,
+      "stealthAbility": 0,
+      "attackTimeReduction": 0,
+      "maxStructure": 52500,
+      "currentStructure": 52500,
+      "systems": [
+        {
+          "kind": "Armor",
+          "groupName": "",
+          "name": "“天垒”特种中型装甲",
+          "systemNumber": 2,
+          "shipStructure": 52500,
+          "kineticResistance": 250,
+          "thermalResistance": 0.25,
+          "opticalResistance": 0.085,
+          "units": []
+        },
+        {
+          "kind": "Perception",
+          "groupName": "",
+          "name": "EL730 综合态势感知系统",
+          "systemNumber": 3,
+          "torpedoMissileHitReduction": 0.12,
+          "laserHitReduction": 0.08,
+          "railgunIonHitReduction": 0.26,
+          "units": [
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "天眼 Q147 反舰雷达",
+              "radarType": 0,
+              "anchorAbility": 12,
+              "anchorDistance": 7600000
+            },
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "天兆 T102 防空雷达",
+              "radarType": 1,
+              "anchorAbility": 14,
+              "anchorDistance": 9750
+            }
+          ]
+        },
+        {
+          "kind": "Power",
+          "groupName": "",
+          "name": "待补（原文 D/E 略）",
+          "systemNumber": 4,
+          "shipSpeed": 0,
+          "units": []
+        },
+        {
+          "kind": "Command",
+          "groupName": "",
+          "name": "舰队指挥系统（圆形作战 / 密集布阵）",
+          "systemNumber": 6,
+          "circularFormation": true,
+          "denseFormation": true,
+          "spacingReduction": 0.25,
+          "formationType": 0,
+          "defaultSpacing": 0,
+          "formationText": "",
+          "units": []
+        },
+        {
+          "kind": "Storage",
+          "groupName": "",
+          "name": "统一仓储值（非系统槽位）",
+          "systemNumber": 0,
+          "storageCapacity": 22200,
+          "currentStorage": 22200,
+          "units": []
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "武器系统",
+          "systemNumber": 0,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "“夜叉”A 攻击导弹发射巢",
+              "count": 12,
+              "ammo": {
+                "ammoType": 0,
+                "thermalDamage": 100,
+                "kineticDamage": 1100,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 50
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 100,
+                "kineticDamage": 1100,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 50,
+                "name": "“夜叉”A 攻击导弹",
+                "type": 0,
+                "structureValue": 5.5,
+                "stealthAbility": 8,
+                "radarShielding": 0.45,
+                "cruiseSpeed": 6500
+              },
+              "cooldownTime": 1.5,
+              "attackTime": 3,
+              "reloadTime": 6,
+              "chargeTime": 0,
+              "lockTime": 1,
+              "ammoPerAttack": 1,
+              "range": 72000,
+              "antiAir": false,
+              "targetSequence": [
+                [
+                  "巡洋舰",
+                  "驱逐舰"
+                ],
+                [
+                  "护卫舰"
+                ],
+                [
+                  "航空母舰"
+                ],
+                [
+                  "战列巡洋舰",
+                  "战列舰"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "防空系统",
+          "systemNumber": 1,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "“天佑”M002-4 拦截脉冲炮",
+              "count": 48,
+              "ammo": {
+                "ammoType": 3,
+                "thermalDamage": 0,
+                "kineticDamage": 2,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0.02857142857142857
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 0,
+              "attackTime": 0,
+              "reloadTime": 0,
+              "chargeTime": 0.5,
+              "lockTime": 0,
+              "ammoPerAttack": 1,
+              "range": 9950,
+              "antiAir": true,
+              "targetSequence": [
+                [
+                  "导弹",
+                  "鱼雷"
+                ],
+                [
+                  "战机",
+                  "护航艇",
+                  "无人机"
+                ]
+              ]
+            },
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "“天佑”M075-7 拦截脉冲炮",
+              "count": 12,
+              "ammo": {
+                "ammoType": 3,
+                "thermalDamage": 0,
+                "kineticDamage": 2,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0.02857142857142857
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 0,
+              "attackTime": 0,
+              "reloadTime": 0,
+              "chargeTime": 7,
+              "lockTime": 0,
+              "ammoPerAttack": 1,
+              "range": 12000,
+              "antiAir": true,
+              "targetSequence": [
+                [
+                  "战机",
+                  "护航艇",
+                  "无人机"
+                ],
+                [
+                  "驱逐舰",
+                  "护卫舰"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "ship",
+      "name": "观澜级-综合信息巡洋舰",
+      "type": 3,
+      "model": 0,
+      "commandValue": 24,
+      "positionX": 0,
+      "positionY": 0,
+      "radarShielding": 0.65,
+      "stealthAbility": 5,
+      "attackTimeReduction": 0,
+      "maxStructure": 94500,
+      "currentStructure": 94500,
+      "systems": [
+        {
+          "kind": "Armor",
+          "groupName": "",
+          "name": "\"天垒\"II特种中型装甲",
+          "systemNumber": 2,
+          "shipStructure": 94500,
+          "kineticResistance": 245,
+          "thermalResistance": 0.35,
+          "opticalResistance": 0.1,
+          "units": []
+        },
+        {
+          "kind": "Perception",
+          "groupName": "",
+          "name": "雷达系统",
+          "systemNumber": 3,
+          "torpedoMissileHitReduction": 0.2,
+          "laserHitReduction": 0,
+          "railgunIonHitReduction": 0.4,
+          "units": [
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "\"天眼\"Q97反舰雷达",
+              "radarType": 0,
+              "anchorAbility": 13,
+              "anchorDistance": 72000
+            },
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "\"天兆\"T109防空雷达",
+              "radarType": 1,
+              "anchorAbility": 17,
+              "anchorDistance": 10500
+            }
+          ]
+        },
+        {
+          "kind": "Power",
+          "groupName": "",
+          "name": "推进系统",
+          "systemNumber": 4,
+          "shipSpeed": 0,
+          "units": []
+        },
+        {
+          "kind": "Storage",
+          "groupName": "",
+          "name": "仓储模块",
+          "systemNumber": 12,
+          "storageCapacity": 32500,
+          "currentStorage": 32500,
+          "units": []
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "\"司命\"聚能脉冲矩阵",
+          "systemNumber": 0,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "\"司命\"M750A快速脉冲炮",
+              "count": 12,
+              "ammo": {
+                "ammoType": 3,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 750,
+                "armorPiercingDamage": 0,
+                "storageValue": 1
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 1,
+              "attackTime": 2,
+              "reloadTime": 0,
+              "chargeTime": 4,
+              "lockTime": 0.5,
+              "ammoPerAttack": 1,
+              "range": 72000,
+              "antiAir": false,
+              "targetSequence": [
+                [
+                  "驱逐舰",
+                  "护卫舰"
+                ],
+                [
+                  "巡洋舰"
+                ],
+                [
+                  "战列舰",
+                  "航空母舰",
+                  "战列巡洋舰"
+                ]
+              ]
+            },
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "\"天佑\"M012C拦截脉冲炮",
+              "count": 24,
+              "ammo": {
+                "ammoType": 3,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 12,
+                "armorPiercingDamage": 0,
+                "storageValue": 1
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 0,
+              "attackTime": 0,
+              "reloadTime": 0,
+              "chargeTime": 0.4,
+              "lockTime": 0,
+              "ammoPerAttack": 1,
+              "range": 10000,
+              "antiAir": true,
+              "targetSequence": [
+                [
+                  "导弹",
+                  "鱼雷"
+                ],
+                [
+                  "战机",
+                  "护航艇",
+                  "无人机"
+                ],
+                [
+                  "护卫舰",
+                  "驱逐舰"
+                ],
+                [
+                  "巡洋舰",
+                  "航空母舰",
+                  "战列巡洋舰",
+                  "战列舰"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "舰载机搭载系统",
+          "systemNumber": 1,
+          "units": [
+            {
+              "kind": "CarrierHangar",
+              "unitType": 3,
+              "name": "战术指挥机库",
+              "hangarCapacity": 60,
+              "cooldownReduction": 0,
+              "speedIncrease": 0,
+              "opticalDamageIncrease": 0,
+              "chargeReduction": 0,
+              "attackTimeReduction": 0.4
+            }
+          ]
+        },
+        {
+          "kind": "Command",
+          "groupName": "",
+          "name": "密集化舰队指挥系统",
+          "systemNumber": 6,
+          "circularFormation": true,
+          "denseFormation": false,
+          "spacingReduction": 0,
+          "formationType": 2,
+          "defaultSpacing": 800,
+          "formationText": "",
+          "units": []
+        }
+      ]
+    },
+    {
+      "kind": "ship",
+      "name": "稀里哗啦鸡蛋壳",
+      "type": 6,
+      "model": 0,
+      "commandValue": 1,
+      "positionX": 0,
+      "positionY": 0,
+      "radarShielding": 0,
+      "stealthAbility": 0,
+      "attackTimeReduction": 0,
+      "maxStructure": 999999999,
+      "currentStructure": 999999999,
+      "systems": [
+        {
+          "kind": "Armor",
+          "groupName": "",
+          "name": "装甲系统",
+          "systemNumber": 3,
+          "shipStructure": 999999999,
+          "kineticResistance": 0,
+          "thermalResistance": 0,
+          "opticalResistance": 0,
+          "units": []
+        },
+        {
+          "kind": "Perception",
+          "groupName": "",
+          "name": "雷达系统",
+          "systemNumber": 2,
+          "torpedoMissileHitReduction": 0,
+          "laserHitReduction": 0,
+          "railgunIonHitReduction": 0,
+          "units": []
+        },
+        {
+          "kind": "Power",
+          "groupName": "",
+          "name": "推进系统",
+          "systemNumber": 4,
+          "shipSpeed": 0,
+          "units": []
+        },
+        {
+          "kind": "Command",
+          "groupName": "",
+          "name": "舰队指挥系统",
+          "systemNumber": 6,
+          "circularFormation": false,
+          "denseFormation": false,
+          "spacingReduction": 0,
+          "formationType": 0,
+          "defaultSpacing": 0,
+          "formationText": "",
+          "units": []
+        },
+        {
+          "kind": "Storage",
+          "groupName": "",
+          "name": "统一仓储值",
+          "systemNumber": 0,
+          "storageCapacity": 0,
+          "currentStorage": 0,
+          "units": []
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "武器系统",
+          "systemNumber": 0,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "新武器",
+              "count": 1,
+              "ammo": {
+                "ammoType": 5,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 1,
+              "attackTime": 1,
+              "reloadTime": 0,
+              "chargeTime": 0,
+              "lockTime": 0,
+              "ammoPerAttack": 1,
+              "range": 10000,
+              "antiAir": false,
+              "targetSequence": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "ship",
+      "name": "凛冬级-重型等离子体巡洋舰",
+      "type": 3,
+      "model": 0,
+      "commandValue": 24,
+      "positionX": 0,
+      "positionY": 0,
+      "radarShielding": 0,
+      "stealthAbility": 0,
+      "attackTimeReduction": 0,
+      "maxStructure": 84000,
+      "currentStructure": 84000,
+      "systems": [
+        {
+          "kind": "Armor",
+          "groupName": "",
+          "name": "装甲系统",
+          "systemNumber": 3,
+          "shipStructure": 84000,
+          "kineticResistance": 0,
+          "thermalResistance": 0,
+          "opticalResistance": 0,
+          "units": []
+        },
+        {
+          "kind": "Perception",
+          "groupName": "",
+          "name": "雷达系统",
+          "systemNumber": 2,
+          "torpedoMissileHitReduction": 0,
+          "laserHitReduction": 0,
+          "railgunIonHitReduction": 0,
+          "units": [
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "FLT 中型精确雷达",
+              "radarType": 2,
+              "anchorAbility": 7,
+              "anchorDistance": 72000
+            }
+          ]
+        },
+        {
+          "kind": "Power",
+          "groupName": "",
+          "name": "推进系统",
+          "systemNumber": 4,
+          "shipSpeed": 0,
+          "units": []
+        },
+        {
+          "kind": "Command",
+          "groupName": "",
+          "name": "舰队指挥系统",
+          "systemNumber": 6,
+          "circularFormation": false,
+          "denseFormation": false,
+          "spacingReduction": 0,
+          "formationType": 0,
+          "defaultSpacing": 0,
+          "formationText": "",
+          "units": []
+        },
+        {
+          "kind": "Storage",
+          "groupName": "",
+          "name": "统一仓储值",
+          "systemNumber": 0,
+          "storageCapacity": 22500,
+          "currentStorage": 22500,
+          "units": []
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "武器系统",
+          "systemNumber": 0,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "FLA 重型等离子体发射装置",
+              "count": 1,
+              "ammo": {
+                "ammoType": 2,
+                "thermalDamage": 19200,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 6,
+              "attackTime": 3,
+              "reloadTime": 0,
+              "chargeTime": 0,
+              "lockTime": 0,
+              "ammoPerAttack": 1,
+              "range": 10000,
+              "antiAir": false,
+              "targetSequence": [
+                [
+                  "战列舰",
+                  "战列巡洋舰",
+                  "巡洋舰",
+                  "航空母舰"
+                ],
+                [
+                  "驱逐舰",
+                  "护卫舰"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fighters": [
+    {
+      "kind": "fighter",
+      "name": "玄鸟级-隐身攻击机",
+      "type": 0,
+      "model": 0,
+      "commandValue": 0,
+      "positionX": 0,
+      "positionY": 0,
+      "radarShielding": 0.45,
+      "stealthAbility": 4,
+      "attackTimeReduction": 0,
+      "maxStructure": 950,
+      "currentStructure": 700,
+      "fighterType": 1,
+      "targetCategory": "战机",
+      "groupCount": 7,
+      "hangarCostPerGroup": 30,
+      "flightSpeed": 4800,
+      "launchTime": 1,
+      "resupplyTime": 1,
+      "attackRange": 2500,
+      "ammoCount": 3,
+      "attackRounds": 3,
+      "motherShipId": 0,
+      "targetSequence": [],
+      "systems": [
+        {
+          "kind": "Perception",
+          "groupName": "",
+          "name": "雷达系统",
+          "systemNumber": 2,
+          "torpedoMissileHitReduction": 0,
+          "laserHitReduction": 0,
+          "railgunIonHitReduction": 0,
+          "units": [
+            {
+              "kind": "Radar",
+              "unitType": 4,
+              "name": "\"天眼\"K12机载有源相控雷达",
+              "radarType": 2,
+              "anchorAbility": 9,
+              "anchorDistance": 16000
+            }
+          ]
+        },
+        {
+          "kind": "System",
+          "groupName": "",
+          "name": "武器系统",
+          "systemNumber": 0,
+          "units": [
+            {
+              "kind": "Weapon",
+              "unitType": 2,
+              "name": "\"天火\"HT-01A机载轨道炮",
+              "count": 1,
+              "ammo": {
+                "ammoType": 5,
+                "thermalDamage": 25,
+                "kineticDamage": 425,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 5
+              },
+              "missile": {
+                "ammoType": 0,
+                "thermalDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 0,
+                "armorPiercingDamage": 0,
+                "storageValue": 0,
+                "name": "",
+                "type": 3,
+                "structureValue": 0,
+                "stealthAbility": 0,
+                "radarShielding": 0,
+                "cruiseSpeed": 0
+              },
+              "cooldownTime": 1,
+              "attackTime": 1,
+              "reloadTime": 0,
+              "chargeTime": 0,
+              "lockTime": 0,
+              "ammoPerAttack": 1,
+              "range": 2500,
+              "antiAir": false,
+              "targetSequence": []
+            }
+          ]
+        },
+        {
+          "kind": "Power",
+          "groupName": "",
+          "name": "推进系统",
+          "systemNumber": 4,
+          "shipSpeed": 6500,
+          "units": []
+        }
+      ]
+    }
+  ]
+}
