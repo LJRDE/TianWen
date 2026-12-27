@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>天问 · 双星纪设定档案</title>
+  <meta name="description" content="《天问》双星纪世界观设定站：编年史、九大势力信息与时代档案。">
+  <meta name="theme-color" content="#070b14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070b14'/%3E%3Ccircle cx='25' cy='34' r='10' fill='%23f6a723'/%3E%3Ccircle cx='45' cy='23' r='5' fill='%2338bdf8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="progressBar" class="progress-bar" aria-hidden="true"></div>
+
+  <div class="app">
+    <aside id="sidebar" class="sidebar" aria-label="站点导航">
+      <div class="sidebar-head">
+        <a class="brand" href="#/home">
+          <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffd58a"/>
+                <stop offset="60%" stop-color="#f6a723"/>
+                <stop offset="100%" stop-color="#c2410c"/>
+              </radialGradient>
+              <radialGradient id="proximaGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#bae6fd"/>
+                <stop offset="70%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#0369a1"/>
+              </radialGradient>
+            </defs>
+            <circle cx="32" cy="32" r="30" fill="#0b1324" stroke="rgba(148,163,184,.25)"/>
+            <ellipse cx="32" cy="32" rx="24" ry="9.5" fill="none" stroke="rgba(148,163,184,.4)" stroke-width="1.2" transform="rotate(-24 32 32)"/>
+            <circle cx="25" cy="34" r="7.5" fill="url(#sunGlow)"/>
+            <circle cx="25" cy="34" r="11" fill="none" stroke="rgba(246,167,35,.28)" stroke-width="1"/>
+            <circle cx="45" cy="23" r="4.2" fill="url(#proximaGlow)"/>
+            <circle cx="45" cy="23" r="7.5" fill="none" stroke="rgba(56,189,248,.32)" stroke-width="1"/>
+          </svg>
+          <span class="brand-text">
+            <strong>天问</strong>
+            <span>双星纪 · 设定档案</span>
+          </span>
+        </a>
+        <button id="sidebarClose" class="sidebar-close" type="button" aria-label="关闭导航">×</button>
+      </div>
+
+      <nav class="nav" aria-label="档案导航">
+        <div class="nav-group">
+          <div class="nav-label">档案</div>
+          <a class="nav-item" href="#/home" data-nav="home">总览</a>
+          <a class="nav-item" href="#/chronicle" data-nav="chronicle">编年史</a>
+          <a class="nav-item" href="#/factions" data-nav="factions">势力总览</a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">势力信息</div>
+          <div id="factionNav" class="faction-nav"></div>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <span>© 2026 LJRDE</span>
+        <span>专有许可 · 不可商用 · 不可转载 · 不可分支</span>
+      </div>
+    </aside>
+
+    <div id="overlay" class="overlay"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button id="menuBtn" class="menu-btn" type="button" aria-label="打开导航">
+          <span></span><span></span><span></span>
+        </button>
+        <nav id="crumbs" class="crumbs" aria-label="当前位置"></nav>
+        <a class="github-link" href="https://github.com/LJRDE/TianWen" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </header>
+
+      <main id="content" class="content" tabindex="-1"></main>
+
+      <footer class="site-footer">
+        <span>天问 · 双星纪设定档案</span>
+        <span class="foot-dot">·</span>
+        <span>依据 <code>Docs-文档</code> 静态生成</span>
+        <span class="foot-dot">·</span>
+        <span>© 2026 LJRDE</span>
+      </footer>
+    </div>
+  </div>
+
+  <button id="toTop" class="to-top" type="button" aria-label="回到顶部">↑</button>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
