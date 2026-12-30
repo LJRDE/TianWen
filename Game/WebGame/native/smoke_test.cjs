@@ -35,6 +35,11 @@ async function main() {
   const blueprints = readJson(mod._bb_blueprints());
   assert(blueprints.ships.length > 0, '应解析到舰船蓝图');
   assert(blueprints.fighters.length > 0, '应解析到战机蓝图');
+  const allWeapons = [...blueprints.ships, ...blueprints.fighters].flatMap(s => s.weapons || []);
+  assert(allWeapons.length > 0, '应解析到武器');
+  assert(allWeapons.every(w => typeof w.hitRate === 'number'), '武器应导出基础命中率 hitRate');
+  assert(allWeapons.every(w => Array.isArray(w.hitRateByShipType) && w.hitRateByShipType.length === 6),
+    '武器应导出 6 项按舰级命中率 hitRateByShipType');
   console.log(`加载蓝图: ${blueprints.ships.length} 艘舰船, ${blueprints.fighters.length} 种战机`);
 
   let state = readJson(mod._bb_state());

@@ -12,15 +12,15 @@
       "radarShielding": 0,
       "stealthAbility": 0,
       "attackTimeReduction": 0,
-      "maxStructure": 2000,
-      "currentStructure": 2000,
+      "maxStructure": 3150,
+      "currentStructure": 3150,
       "systems": [
         {
           "kind": "Armor",
           "groupName": "",
           "name": "通用复合材料装甲",
           "systemNumber": 3,
-          "shipStructure": 2000,
+          "shipStructure": 3150,
           "kineticResistance": 12,
           "thermalResistance": 0,
           "opticalResistance": 0,
@@ -453,16 +453,16 @@
       "radarShielding": 0,
       "stealthAbility": 0,
       "attackTimeReduction": 0,
-      "maxStructure": 4700,
-      "currentStructure": 4700,
+      "maxStructure": 7500,
+      "currentStructure": 7500,
       "systems": [
         {
           "kind": "Armor",
           "groupName": "",
           "name": "N105 通用装甲系统",
           "systemNumber": 3,
-          "shipStructure": 4700,
-          "kineticResistance": 0,
+          "shipStructure": 7500,
+          "kineticResistance": 25,
           "thermalResistance": 0,
           "opticalResistance": 0,
           "units": []
@@ -590,21 +590,21 @@
       "name": "破阵级-突防导弹巡洋舰",
       "type": 3,
       "model": 0,
-      "commandValue": 16,
+      "commandValue": 18,
       "positionX": 0,
       "positionY": 0,
       "radarShielding": 0,
       "stealthAbility": 0,
       "attackTimeReduction": 0,
-      "maxStructure": 52500,
-      "currentStructure": 52500,
+      "maxStructure": 67500,
+      "currentStructure": 67500,
       "systems": [
         {
           "kind": "Armor",
           "groupName": "",
           "name": "“天垒”特种中型装甲",
           "systemNumber": 2,
-          "shipStructure": 52500,
+          "shipStructure": 67500,
           "kineticResistance": 250,
           "thermalResistance": 0.25,
           "opticalResistance": 0.085,
@@ -695,7 +695,7 @@
                 "storageValue": 50,
                 "name": "“夜叉”B 隐身导弹",
                 "type": 0,
-                "structureValue": 7,
+                "structureValue": 5.5,
                 "stealthAbility": 11,
                 "radarShielding": 0.75,
                 "cruiseSpeed": 6500
@@ -807,12 +807,12 @@
               "kind": "Weapon",
               "unitType": 2,
               "name": "“天佑”M002-4 拦截脉冲炮",
-              "count": 48,
+              "count": 32,
               "ammo": {
                 "ammoType": 3,
                 "thermalDamage": 0,
                 "kineticDamage": 2,
-                "lightDamage": 0,
+                "lightDamage": 4,
                 "armorPiercingDamage": 0,
                 "storageValue": 0.02857142857142857
               },
@@ -924,7 +924,7 @@
       "name": "破阵级-攻击导弹巡洋舰",
       "type": 3,
       "model": 1,
-      "commandValue": 16,
+      "commandValue": 18,
       "positionX": 0,
       "positionY": 0,
       "radarShielding": 0,
@@ -1011,11 +1011,11 @@
               "kind": "Weapon",
               "unitType": 2,
               "name": "“夜叉”A 攻击导弹发射巢",
-              "count": 12,
+              "count": 14,
               "ammo": {
                 "ammoType": 0,
-                "thermalDamage": 100,
-                "kineticDamage": 1100,
+                "thermalDamage": 25,
+                "kineticDamage": 1150,
                 "lightDamage": 0,
                 "armorPiercingDamage": 0,
                 "storageValue": 50
@@ -1029,9 +1029,9 @@
                 "storageValue": 50,
                 "name": "“夜叉”A 攻击导弹",
                 "type": 0,
-                "structureValue": 5.5,
-                "stealthAbility": 8,
-                "radarShielding": 0.45,
+                "structureValue": 2,
+                "stealthAbility": 0,
+                "radarShielding": 0,
                 "cruiseSpeed": 6500
               },
               "cooldownTime": 1.5,
@@ -1042,7 +1042,7 @@
               "ammoPerAttack": 1,
               "range": 72000,
               "antiAir": false,
-              "hitRate": 1,
+              "hitRate": 0.95,
               "hitRateByShipType": [
                 null,
                 null,
@@ -1080,12 +1080,12 @@
               "kind": "Weapon",
               "unitType": 2,
               "name": "“天佑”M002-4 拦截脉冲炮",
-              "count": 48,
+              "count": 32,
               "ammo": {
                 "ammoType": 3,
                 "thermalDamage": 0,
-                "kineticDamage": 2,
-                "lightDamage": 0,
+                "kineticDamage": 0,
+                "lightDamage": 4,
                 "armorPiercingDamage": 0,
                 "storageValue": 0.02857142857142857
               },
@@ -1239,7 +1239,7 @@
               "unitType": 4,
               "name": "\"天兆\"T109防空雷达",
               "radarType": 1,
-              "anchorAbility": 17,
+              "anchorAbility": 25,
               "anchorDistance": 10500
             }
           ]
@@ -1271,7 +1271,7 @@
               "kind": "Weapon",
               "unitType": 2,
               "name": "\"司命\"M750A快速脉冲炮",
-              "count": 12,
+              "count": 9,
               "ammo": {
                 "ammoType": 3,
                 "thermalDamage": 0,
@@ -1302,7 +1302,7 @@
               "ammoPerAttack": 1,
               "range": 72000,
               "antiAir": false,
-              "hitRate": 1,
+              "hitRate": 0.97,
               "hitRateByShipType": [
                 null,
                 null,
@@ -1359,7 +1359,7 @@
               "chargeTime": 0.4,
               "lockTime": 0,
               "ammoPerAttack": 1,
-              "range": 10000,
+              "range": 10600,
               "antiAir": true,
               "hitRate": 1,
               "hitRateByShipType": [
@@ -1619,8 +1619,8 @@
           "groupName": "",
           "name": "统一仓储值",
           "systemNumber": 0,
-          "storageCapacity": 22500,
-          "currentStorage": 22500,
+          "storageCapacity": 37500,
+          "currentStorage": 37500,
           "units": []
         },
         {
@@ -1664,14 +1664,14 @@
               "ammoPerAttack": 1,
               "range": 72000,
               "antiAir": false,
-              "hitRate": 1,
+              "hitRate": 0.5,
               "hitRateByShipType": [
-                null,
-                null,
-                null,
-                null,
-                null,
-                null
+                0.8,
+                0.78,
+                0.85,
+                0.9,
+                0.89,
+                0.89
               ],
               "targetSequence": [
                 [

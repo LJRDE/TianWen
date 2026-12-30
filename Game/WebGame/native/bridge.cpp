@@ -133,6 +133,16 @@ void writeWeaponsJson(JsonWriter& writer, const Ship& ship) {
             writer.add("range", weapon->range);
             writer.add("antiAir", weapon->antiAir);
             writer.add("hitRate", weapon->hitRate);
+            writer.key("hitRateByShipType");
+            writer.beginArray();
+            for (double rate : weapon->hitRateByShipType) {
+                if (rate < 0.0) {
+                    writer.nullValue();
+                } else {
+                    writer.numberValue(rate);
+                }
+            }
+            writer.endArray();
             writer.add("attackInterval",
                        weapon->getAttackInterval(ship.attackTimeReduction));
             writer.add("kineticDamage", activeAmmo.kineticDamage);

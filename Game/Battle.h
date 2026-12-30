@@ -158,6 +158,36 @@ private:
         }
     }
 
+    // 同舰船的其他防空武器是否已经锁定该目标(锁定中或已锁定均算)
+    bool isTargetLockedByOtherAntiAir(const Ship* source,
+                                      const Weapon* currentWeapon,
+                                      ShipID targetShipId,
+                                      EventID targetMissileEventId) const {
+        if (!source || !currentWeapon || !currentWeapon->antiAir) {
+            return false;
+        }
+        for (const auto& system : source->systems) {
+            for (const auto& unit : system->units) {
+                const Weapon* other = dynamic_cast<const Weapon*>(unit.get());
+                if (!other || other == currentWeapon || !other->antiAir ||
+                    other->lockState == WeaponLockState::Idle) {
+                    continue;
+                }
+                const LockedTarget& locked = other->lockedTarget;
+                if (targetMissileEventId != 0) {
+                    if (locked.isMissileTarget() &&
+                        locked.missileDamageEventId == targetMissileEventId) {
+                        return true;
+                    }
+                } else if (targetShipId != 0 && !locked.isMissileTarget() &&
+                           locked.shipId == targetShipId) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     const Event* findPendingDamageEvent(EventID eventId) const {
         for (const auto& event : pendingDamageEvents) {
             if (event.id == eventId) {
@@ -276,6 +306,10 @@ private:
                 if (!candidate || !candidate->alive) {
                     continue;
                 }
+                if (weapon->antiAir &&
+                    isTargetLockedByOtherAntiAir(source, weapon, candidate->id, 0)) {
+                    continue;
+                }
                 const double distance =
                     distanceBetween(source->position, candidate->position);
                 if (weapon->antiAir && distance > weapon->range) {
@@ -311,6 +345,10 @@ private:
                     if (!shipMatchesTargetName(*candidate, targetName)) {
                         continue;
                     }
+                    if (weapon->antiAir &&
+                        isTargetLockedByOtherAntiAir(source, weapon, candidate->id, 0)) {
+                        continue;
+                    }
 
                     const double distance =
                         distanceBetween(source->position, candidate->position);
@@ -339,6 +377,10 @@ private:
                     if (!shipMatchesTargetName(*candidate, targetName)) {
                         continue;
                     }
+                    if (weapon->antiAir &&
+                        isTargetLockedByOtherAntiAir(source, weapon, candidate->id, 0)) {
+                        continue;
+                    }
                     const double distance =
                         distanceBetween(source->position, candidate->position);
                     if (weapon->antiAir && distance > weapon->range) {
@@ -356,6 +398,11 @@ private:
                 // 已发射导弹/鱼雷目标
                 for (const LaunchedMissile& missile : enemyFleet.launchedMissiles) {
                     if (!missileMatchesTargetName(missile, targetName)) {
+                        continue;
+                    }
+                    if (weapon->antiAir &&
+                        isTargetLockedByOtherAntiAir(source, weapon, 0,
+                                                    missile.damageEventId)) {
                         continue;
                     }
                     const Event* impactEvent =

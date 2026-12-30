@@ -11,6 +11,8 @@ const $ = (id) => document.getElementById(id);
 
 const SPEEDS = [1, 2, 4, 8, 16];
 const FEED_CLASS = ['e-damage', 'e-miss', 'e-attack', 'e-attack', 'e-destroy', 'e-cancel'];
+// 与 C++ ShipType 1~6 及武器 hitRateByShipType 的 6 项索引一一对应
+const SHIP_CLASS_NAMES = ['驱逐舰', '护卫舰', '巡洋舰', '航空母舰', '战列巡洋舰', '战列舰'];
 
 const app = {
   worker: null,
@@ -198,6 +200,25 @@ function renderAllSetup() {
   renderSetupCanvas();
 }
 
+function weaponHitRateParts(w) {
+  const base = w.hitRate === undefined || w.hitRate === null ? 1 : Number(w.hitRate);
+  const rates = Array.isArray(w.hitRateByShipType) ? w.hitRateByShipType : [];
+  const overrides = [];
+  rates.forEach((v, i) => {
+    if (v === null || v === undefined || !Number.isFinite(Number(v))) return;
+    const label = SHIP_CLASS_NAMES[i] || `舰级${i}`;
+    overrides.push(`${label} ${fmtNum(v, 2)}`);
+  });
+  return { base, overrides };
+}
+function weaponLabel(w, withAntiAir = true) {
+  const { base, overrides } = weaponHitRateParts(w);
+  const rateText = `命中 ${fmtNum(base, 2)}${overrides.length ? ` *` : ''}`;
+  const label = `${escapeHtml(w.name)}×${w.count}（${escapeHtml(w.ammoTypeLabel)}${withAntiAir && w.antiAir ? '·防空' : ''}·${rateText}）`;
+  if (!overrides.length) return label;
+  return `<span title="按舰级命中：${escapeHtml(overrides.join(' / '))}">${label}</span>`;
+}
+
 function renderBlueprintList() {
   const list = $('blueprint-list');
   const ships = app.blueprints.ships || [];
@@ -219,7 +240,7 @@ function renderBlueprintList() {
     if (s.hasCommand) meta.push('指挥舰');
     if (s.hangarCapacity > 0) meta.push(`机库 ${s.hangarCapacity}`);
     const weapons = s.weapons.length
-      ? s.weapons.map(w => `${escapeHtml(w.name)}×${w.count}（${escapeHtml(w.ammoTypeLabel)}${w.antiAir ? '·防空' : ''}）`).join(' · ')
+      ? s.weapons.map(w => weaponLabel(w)).join(' · ')
       : '无武器';
     return `<div class="bp-card ${s.hasCommand ? 'cmd' : ''}" data-bp="${s.index}">
       <div class="bp-top">
@@ -354,7 +375,7 @@ function renderLoadoutPanel() {
         `轮数 ${f.attackRounds}`, `速度 ${fmtNum(f.flightSpeed, 0)}`, `攻击距 ${fmtNum(f.attackRange, 0)}`,
       ];
       const weapons = f.weapons.length
-        ? f.weapons.map(w => `${escapeHtml(w.name)}×${w.count}（${escapeHtml(w.ammoTypeLabel)}）`).join(' · ')
+        ? f.weapons.map(w => weaponLabel(w, false)).join(' · ')
         : '无武器';
       return `<div class="fighter-card">
         <div class="fc-top">
